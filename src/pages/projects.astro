@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { projects } from '../data/projects';
+import IconArrowUpRight from '../components/public/IconArrowUpRight.astro';
 
 const softwareProjects = projects.filter((p) => p.category === 'software');
 const designProjects = projects.filter((p) => p.category === 'design');
@@ -63,7 +64,7 @@ const designProjects = projects.filter((p) => p.category === 'design');
 										rel={project.external ? 'noopener noreferrer' : undefined}
 										class="text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline inline-flex items-center gap-1"
 									>
-										{project.linkLabel} <span aria-hidden="true">↗</span>
+										{project.linkLabel} <IconArrowUpRight />
 									</a>
 								</div>
 							</article>
@@ -115,7 +116,7 @@ const designProjects = projects.filter((p) => p.category === 'design');
 										rel={project.external ? 'noopener noreferrer' : undefined}
 										class="text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline inline-flex items-center gap-1"
 									>
-										{project.linkLabel} <span aria-hidden="true">↗</span>
+										{project.linkLabel} <IconArrowUpRight />
 									</a>
 								</div>
 							</article>

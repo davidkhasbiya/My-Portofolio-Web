@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { projects } from '../data/projects';
+import IconArrowUpRight from '../components/public/IconArrowUpRight.astro';
 
 const posts = await getCollection('blog');
 const latestPosts = posts
@@ -229,7 +230,7 @@ const techGroups = [
 						class="inline-flex w-full items-center justify-between rounded-lg bg-[var(--color-accent)] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--color-accent-hover)] sm:w-auto"
 					>
 						<span>Kirim Email</span>
-						<span aria-hidden="true">↗</span>
+						<IconArrowUpRight />
 					</a>
 
 					<div class="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm">
@@ -239,7 +240,7 @@ const techGroups = [
 							rel="noopener noreferrer"
 							class="font-medium text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-accent)] hover:underline"
 						>
-							WhatsApp <span aria-hidden="true">↗</span>
+							WhatsApp <IconArrowUpRight />
 						</a>
 						<a
 							href="https://github.com/davidkhasbiya"
@@ -247,7 +248,7 @@ const techGroups = [
 							rel="noopener noreferrer"
 							class="font-medium text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-accent)] hover:underline"
 						>
-							GitHub <span aria-hidden="true">↗</span>
+							GitHub <IconArrowUpRight />
 						</a>
 						<a
 							href="https://www.linkedin.com/in/ahmad-david-khasbiya-200101374/"
@@ -255,7 +256,7 @@ const techGroups = [
 							rel="noopener noreferrer"
 							class="font-medium text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-accent)] hover:underline"
 						>
-							LinkedIn <span aria-hidden="true">↗</span>
+							LinkedIn <IconArrowUpRight />
 						</a>
 					</div>
 				</div>

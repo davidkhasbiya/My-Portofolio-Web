@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import IconArrowUpRight from '../components/public/IconArrowUpRight.astro';
 
 interface CompetitionItem {
 	title: string;
@@ -153,7 +154,7 @@ const softwareCompetitions = competitions.filter((c) => c.category === 'software
 										rel="noopener noreferrer"
 										class="text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline inline-flex items-center gap-1 shrink-0"
 									>
-										Lihat Sertifikat <span aria-hidden="true">↗</span>
+										Lihat Sertifikat <IconArrowUpRight />
 									</a>
 								</div>
 							))}
@@ -183,7 +184,7 @@ const softwareCompetitions = competitions.filter((c) => c.category === 'software
 										rel="noopener noreferrer"
 										class="text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline inline-flex items-center gap-1 shrink-0"
 									>
-										Lihat Sertifikat <span aria-hidden="true">↗</span>
+										Lihat Sertifikat <IconArrowUpRight />
 									</a>
 								</div>
 							))}
@@ -213,7 +214,7 @@ const softwareCompetitions = competitions.filter((c) => c.category === 'software
 										rel="noopener noreferrer"
 										class="text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline inline-flex items-center gap-1 shrink-0"
 									>
-										Lihat Sertifikat <span aria-hidden="true">↗</span>
+										Lihat Sertifikat <IconArrowUpRight />
 									</a>
 								</div>
 							))}
@@ -251,7 +252,7 @@ const softwareCompetitions = competitions.filter((c) => c.category === 'software
 									rel="noopener noreferrer"
 									class="text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline inline-flex items-center gap-1 shrink-0"
 								>
-									Lihat PDF <span aria-hidden="true">↗</span>
+									Lihat PDF <IconArrowUpRight />
 								</a>
 							</div>
 						))}
