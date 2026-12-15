@@ -24,7 +24,11 @@ const existingThumbnails = new Set<string>();
 const hasThumbnail = Boolean(entry.data.thumbnail && existingThumbnails.has(entry.data.thumbnail));
 ---
 
-<Layout title={`${entry.data.title} — David`}>
+<Layout
+	title={`${entry.data.title} — David`}
+	description={entry.data.description}
+	type="article"
+>
 	<article class="py-2">
 		<nav aria-label="Breadcrumb" class="mb-8">
 			<ol class="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">

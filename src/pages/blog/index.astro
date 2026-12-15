@@ -13,7 +13,10 @@ const existingThumbnails = new Set<string>();
 const isValidThumbnail = (thumbnail?: string) => Boolean(thumbnail && existingThumbnails.has(thumbnail));
 ---
 
-<Layout title="Blog — David">
+<Layout
+	title="Blog — David"
+	description="Catatan teknis, artikel pengembangan perangkat lunak, Linux, Docker, dan eksplorasi desain oleh Ahmad David Khasbiya."
+>
 	<div class="space-y-12 md:space-y-16 py-2">
 		<header class="max-w-2xl">
 			<h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-text)] mb-3">Blog</h1>
@@ -86,7 +89,7 @@ const isValidThumbnail = (thumbnail?: string) => Boolean(thumbnail && existingTh
 			<div id="posts-container" class="grid grid-cols-1 gap-5 md:grid-cols-2">
 				{remainingPosts.map((post, index) => (
 					<article class="blog-item group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] transition-colors hover:border-[var(--color-accent)]" data-title={post.data.title.toLowerCase()} data-description={(post.data.description || '').toLowerCase()} data-date={post.data.pubDate.valueOf()}>
-						<a href={`/blog/${post.id}`} class="block focus:outline-none">
+						<a href={`/blog/${post.id}`} class="block">
 							<div class="relative aspect-[16/7] border-b border-[var(--color-border)] bg-[var(--color-surface-muted)]" aria-hidden="true">
 								{isValidThumbnail(post.data.thumbnail) ? (
 									<img src={post.data.thumbnail} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
