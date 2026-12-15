@@ -1,0 +1,260 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+interface CompetitionItem {
+	title: string;
+	organizer: string;
+	year: string;
+	category: 'hackathon' | 'uiux' | 'software';
+	pdf: string;
+}
+
+interface CertificationItem {
+	title: string;
+	issuer: string;
+	year: string;
+	pdf: string;
+}
+
+const competitions: CompetitionItem[] = [
+	{
+		title: 'TechSprint Innovation Cup UI/UX',
+		organizer: 'Codelab IDN',
+		year: '2026',
+		category: 'uiux',
+		pdf: '/certificates/Ahmad David Khasbiya.pdf',
+	},
+	{
+		title: 'UI/UX Competition IT FAIR XIV',
+		organizer: 'HIMATIF UIN Sunan Gunung Djati',
+		year: '2025',
+		category: 'uiux',
+		pdf: '/certificates/Ahmad David Khasbiya.pdf',
+	},
+	{
+		title: 'Hackathon Imphnen x Kolosal.ai',
+		organizer: 'Imphnen x Kolosal.ai',
+		year: '2025',
+		category: 'hackathon',
+		pdf: '/certificates/certificate-Existential kritif-Ahmad David Khasbiya.pdf',
+	},
+];
+
+const certifications: CertificationItem[] = [
+	{
+		title: 'Belajar Strategi Pengembangan Diri',
+		issuer: 'Dicoding',
+		year: '2026',
+		pdf: '/certificates/sertifikat_course_697_5741429_140626201700.pdf',
+	},
+	{
+		title: 'Belajar Membuat Aplikasi Web dengan React',
+		issuer: 'Dicoding',
+		year: '2026',
+		pdf: '/certificates/sertifikat_course_403_5741429_280526170845.pdf',
+	},
+	{
+		title: 'Belajar Membuat Front-End Web untuk Pemula',
+		issuer: 'Dicoding',
+		year: '2026',
+		pdf: '/certificates/sertifikat_course_315_5741429_180526195558.pdf',
+	},
+	{
+		title: 'Belajar Dasar Pemrograman JavaScript',
+		issuer: 'Dicoding',
+		year: '2026',
+		pdf: '/certificates/sertifikat_course_256_5741429_050526195523.pdf',
+	},
+	{
+		title: 'Sertifikasi Gemini AI',
+		issuer: 'Google',
+		year: '2026',
+		pdf: '/certificates/AHMAD DAVID KHASBIYA_FILKOM.pdf',
+	},
+	{
+		title: 'Belajar Dasar Pemrograman Web',
+		issuer: 'Dicoding',
+		year: '2026',
+		pdf: '/certificates/sertifikat_course_123_5741429_200426111025.pdf',
+	},
+	{
+		title: 'Introduction to Financial Literacy',
+		issuer: 'Dicoding',
+		year: '2026',
+		pdf: '/certificates/sertifikat_course_905_5741429_040426201250.pdf',
+	},
+	{
+		title: 'Ramadhan Coding Challenge 2026',
+		issuer: 'Alhazen Academy',
+		year: '2026',
+		pdf: '/certificates/Sertifikat Participant 14.pdf',
+	},
+	{
+		title: 'Sertifikasi Generative AI IDEAAI',
+		issuer: 'IDEAAI',
+		year: '2025',
+		pdf: '/certificates/255150207111116 AHMAD DAVID KHASBIYA.pdf',
+	},
+	{
+		title: 'Raion Academy 2025',
+		issuer: 'Raion Community',
+		year: '2025',
+		pdf: '/certificates/Ahmad David Khasbiya (2).pdf',
+	},
+];
+
+const hackathonCompetitions = competitions.filter((c) => c.category === 'hackathon');
+const uiuxCompetitions = competitions.filter((c) => c.category === 'uiux');
+const softwareCompetitions = competitions.filter((c) => c.category === 'software');
+---
+
+<Layout title="Certificates & Achievements — David">
+	<div class="space-y-16 md:space-y-20 py-2">
+		<!-- PAGE HEADER -->
+		<header class="max-w-2xl">
+			<h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-text)] mb-3">
+				Certificates &amp; Achievements
+			</h1>
+			<p class="text-sm md:text-base text-[var(--color-text-secondary)] leading-relaxed">
+				Dokumentasi kompetisi, sertifikasi, dan pelatihan yang telah saya ikuti dalam pengembangan perangkat lunak dan desain UI/UX.
+			</p>
+		</header>
+
+		<!-- COMPETITIONS & ACHIEVEMENTS -->
+		<section aria-labelledby="competitions-heading" class="space-y-10">
+			<h2
+				id="competitions-heading"
+				class="text-xs font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase"
+			>
+				Competitions &amp; Achievements
+			</h2>
+
+			{
+				hackathonCompetitions.length > 0 && (
+					<div class="space-y-4">
+						<h3 class="text-base font-semibold text-[var(--color-text)]">Hackathon</h3>
+						<div class="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
+							{hackathonCompetitions.map((item) => (
+								<div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+									<div>
+										<p class="text-sm md:text-base font-medium text-[var(--color-text)]">
+											{item.title}
+										</p>
+										<p class="text-xs text-[var(--color-text-secondary)] mt-0.5">
+											{item.organizer} · {item.year}
+										</p>
+									</div>
+									<a
+										href={item.pdf}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline inline-flex items-center gap-1 shrink-0"
+									>
+										Lihat Sertifikat <span aria-hidden="true">↗</span>
+									</a>
+								</div>
+							))}
+						</div>
+					</div>
+				)
+			}
+
+			{
+				uiuxCompetitions.length > 0 && (
+					<div class="space-y-4">
+						<h3 class="text-base font-semibold text-[var(--color-text)]">UI/UX Design</h3>
+						<div class="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
+							{uiuxCompetitions.map((item) => (
+								<div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+									<div>
+										<p class="text-sm md:text-base font-medium text-[var(--color-text)]">
+											{item.title}
+										</p>
+										<p class="text-xs text-[var(--color-text-secondary)] mt-0.5">
+											{item.organizer} · {item.year}
+										</p>
+									</div>
+									<a
+										href={item.pdf}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline inline-flex items-center gap-1 shrink-0"
+									>
+										Lihat Sertifikat <span aria-hidden="true">↗</span>
+									</a>
+								</div>
+							))}
+						</div>
+					</div>
+				)
+			}
+
+			{
+				softwareCompetitions.length > 0 && (
+					<div class="space-y-4">
+						<h3 class="text-base font-semibold text-[var(--color-text)]">Software Development</h3>
+						<div class="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
+							{softwareCompetitions.map((item) => (
+								<div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+									<div>
+										<p class="text-sm md:text-base font-medium text-[var(--color-text)]">
+											{item.title}
+										</p>
+										<p class="text-xs text-[var(--color-text-secondary)] mt-0.5">
+											{item.organizer} · {item.year}
+										</p>
+									</div>
+									<a
+										href={item.pdf}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline inline-flex items-center gap-1 shrink-0"
+									>
+										Lihat Sertifikat <span aria-hidden="true">↗</span>
+									</a>
+								</div>
+							))}
+						</div>
+					</div>
+				)
+			}
+		</section>
+
+		<!-- CERTIFICATIONS & COURSES -->
+		{
+			certifications.length > 0 && (
+				<section aria-labelledby="certifications-heading" class="space-y-4">
+					<h2
+						id="certifications-heading"
+						class="text-xs font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase"
+					>
+						Certifications &amp; Courses
+					</h2>
+
+					<div class="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
+						{certifications.map((cert) => (
+							<div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+								<div>
+									<p class="text-sm md:text-base font-medium text-[var(--color-text)]">
+										{cert.title}
+									</p>
+									<p class="text-xs text-[var(--color-text-secondary)] mt-0.5">
+										{cert.issuer} · {cert.year}
+									</p>
+								</div>
+								<a
+									href={cert.pdf}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline inline-flex items-center gap-1 shrink-0"
+								>
+									Lihat PDF <span aria-hidden="true">↗</span>
+								</a>
+							</div>
+						))}
+					</div>
+				</section>
+			)
+		}
+	</div>
+</Layout>
