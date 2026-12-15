@@ -1,0 +1,237 @@
+---
+const pathname = Astro.url.pathname;
+
+const navItems = [
+	{ label: 'Home', href: '/' },
+	{ label: 'About', href: '/about' },
+	{ label: 'Projects', href: '/projects' },
+	{ label: 'Certificates', href: '/certificates' },
+	{ label: 'Blog', href: '/blog' },
+	{ label: 'Contact', href: '/#contact' },
+];
+
+const isActive = (href: string) => {
+	if (href === '/') {
+		return pathname === '/';
+	}
+	if (href.startsWith('/#')) {
+		return false;
+	}
+	return pathname === href || pathname.startsWith(`${href}/`);
+};
+---
+
+<header class="w-full mb-12 md:mb-16">
+	<nav aria-label="Primary navigation" class="flex items-center justify-between w-full">
+		<a
+			href="/"
+			class="font-bold tracking-tight text-lg text-[var(--color-text)] hover:text-[var(--color-accent)] transition-colors rounded-md"
+		>
+			david.
+		</a>
+
+		<!-- Desktop Navigation -->
+		<div class="hidden md:flex items-center gap-6 text-sm font-medium">
+			<ul class="flex items-center gap-6">
+				{
+					navItems.map((item) => {
+						const active = isActive(item.href);
+						return (
+							<li>
+								<a
+									href={item.href}
+									aria-current={active ? 'page' : undefined}
+									class:list={[
+										'transition-colors rounded-md py-1',
+										active
+											? 'text-[var(--color-accent)] font-semibold'
+											: 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]',
+									]}
+								>
+									{item.label}
+								</a>
+							</li>
+						);
+					})
+				}
+			</ul>
+
+			<button
+				id="themeToggle"
+				type="button"
+				class="text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors p-1.5 rounded-md border-l border-[var(--color-border)] pl-4"
+				aria-label="Toggle theme"
+			>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke-width="2"
+					stroke="currentColor"
+					class="w-4 h-4 block dark:hidden"
+					aria-hidden="true"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M12 3v2.25m0 13.5V21M4.318 4.318l1.591 1.591M18.091 18.091l1.591 1.591M6 12H3.75m16.5 0H18M4.318 19.682l1.591-1.591M18.091 5.909l1.591 1.591M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z"
+					/>
+				</svg>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke-width="2"
+					stroke="currentColor"
+					class="w-4 h-4 hidden dark:block"
+					aria-hidden="true"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
+					/>
+				</svg>
+			</button>
+		</div>
+
+		<!-- Mobile Controls -->
+		<div class="flex md:hidden items-center gap-2">
+			<button
+				id="themeToggleMobile"
+				type="button"
+				class="text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors p-2 rounded-md"
+				aria-label="Toggle theme"
+			>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke-width="2"
+					stroke="currentColor"
+					class="w-4 h-4 block dark:hidden"
+					aria-hidden="true"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M12 3v2.25m0 13.5V21M4.318 4.318l1.591 1.591M18.091 18.091l1.591 1.591M6 12H3.75m16.5 0H18M4.318 19.682l1.591-1.591M18.091 5.909l1.591 1.591M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z"
+					/>
+				</svg>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke-width="2"
+					stroke="currentColor"
+					class="w-4 h-4 hidden dark:block"
+					aria-hidden="true"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
+					/>
+				</svg>
+			</button>
+
+			<button
+				id="mobileMenuToggle"
+				type="button"
+				class="text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors p-2 rounded-md border border-[var(--color-border)]"
+				aria-expanded="false"
+				aria-controls="mobile-menu"
+				aria-label="Toggle navigation menu"
+			>
+				<svg
+					id="menuIconOpen"
+					xmlns="http://www.w3.org/2000/svg"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke-width="2"
+					stroke="currentColor"
+					class="w-4 h-4 block"
+					aria-hidden="true"
+				>
+					<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+				</svg>
+				<svg
+					id="menuIconClose"
+					xmlns="http://www.w3.org/2000/svg"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke-width="2"
+					stroke="currentColor"
+					class="w-4 h-4 hidden"
+					aria-hidden="true"
+				>
+					<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+				</svg>
+			</button>
+		</div>
+	</nav>
+
+	<!-- Mobile Navigation Panel -->
+	<div
+		id="mobile-menu"
+		class="hidden md:hidden mt-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3"
+	>
+		<ul class="flex flex-col gap-1 text-sm font-medium">
+			{
+				navItems.map((item) => {
+					const active = isActive(item.href);
+					return (
+						<li>
+							<a
+								href={item.href}
+								aria-current={active ? 'page' : undefined}
+								class:list={[
+									'block rounded-lg px-3 py-2 transition-colors',
+									active
+										? 'bg-[var(--color-surface-muted)] text-[var(--color-accent)] font-semibold'
+										: 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text)]',
+								]}
+							>
+								{item.label}
+							</a>
+						</li>
+					);
+				})
+			}
+		</ul>
+	</div>
+</header>
+
+<script>
+	document.addEventListener('astro:page-load', () => {
+		const menuToggle = document.getElementById('mobileMenuToggle');
+		const mobileMenu = document.getElementById('mobile-menu');
+		const iconOpen = document.getElementById('menuIconOpen');
+		const iconClose = document.getElementById('menuIconClose');
+
+		if (!menuToggle || !mobileMenu || !iconOpen || !iconClose) return;
+
+		const setMenuState = (open: boolean) => {
+			menuToggle.setAttribute('aria-expanded', String(open));
+			mobileMenu.classList.toggle('hidden', !open);
+			iconOpen.classList.toggle('hidden', open);
+			iconClose.classList.toggle('hidden', !open);
+		};
+
+		menuToggle.addEventListener('click', () => {
+			const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+			setMenuState(!isOpen);
+		});
+
+		mobileMenu.querySelectorAll('a').forEach((link) => {
+			link.addEventListener('click', () => setMenuState(false));
+		});
+
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+				setMenuState(false);
+				menuToggle.focus();
+			}
+		});
+	});
+</script>

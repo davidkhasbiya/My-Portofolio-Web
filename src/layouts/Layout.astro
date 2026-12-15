@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import Navbar from '../components/public/Navbar.astro';
 
 interface Props {
 	title: string;
@@ -45,42 +46,28 @@ const { title } = Astro.props;
 			document.addEventListener('astro:after-swap', applyTheme);
 		</script>
 	</head>
-	<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 font-sans antialiased transition-colors duration-300 selection:bg-indigo-500/30">
+	<body class="bg-[var(--color-background)] text-[var(--color-text)] font-sans antialiased transition-colors duration-300 selection:bg-indigo-500/30">
+		<a
+			href="#main-content"
+			class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-[var(--color-accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+		>
+			Skip to content
+		</a>
 		
-		<div class="max-w-5xl mx-auto px-6 py-12 min-h-screen flex flex-col justify-between">
+		<div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 md:py-12 min-h-screen flex flex-col justify-between">
 			
 			<!-- BAGIAN ATAS (NAVBAR & KONTEN) -->
 			<div>
-				<!-- NAVBAR GLOBAL -->
-				<nav class="flex justify-between items-center w-full mb-16">
-					<a href="/" class="font-bold tracking-tight hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors text-lg">
-						david.
-					</a>
-					<div class="flex items-center gap-6 text-xs md:text-sm font-medium text-zinc-500 dark:text-zinc-400">
-						<a href="/" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Home</a>
-						<a href="/about" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">About</a>
-						<a href="/projects" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Projects</a>
-						<a href="/blog" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Blog</a>
-						
-						<button id="themeToggle" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors p-1 focus:outline-none border-l border-zinc-200 dark:border-zinc-800 pl-4" aria-label="Toggle Theme">
-							<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 block dark:hidden">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21M4.318 4.318l1.591 1.591M18.091 18.091l1.591 1.591M6 12H3.75m16.5 0H18M4.318 19.682l1.591-1.591M18.091 5.909l1.591 1.591M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z" />
-							</svg>
-							<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 hidden dark:block">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
-							</svg>
-						</button>
-					</div>
-				</nav>
+				<Navbar />
 
 				<!-- KONTEN UTAMA -->
-				<main>
+				<main id="main-content">
 					<slot /> 
 				</main>
 			</div>
 
 			<!-- FOOTER -->
-			<footer class="border-t border-zinc-200 dark:border-zinc-900 pt-8 w-full flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
+			<footer id="contact" class="border-t border-[var(--color-border)] pt-8 mt-16 w-full flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
 				<p class="text-zinc-500 dark:text-zinc-400 text-center md:text-left">
 					Tertarik ngulik bareng? <a href="https://mail.google.com/mail/?view=cm&fs=1&to=davidk3476@gmail.com" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Let's chat.</a>
 				</p>
@@ -97,17 +84,15 @@ const { title } = Astro.props;
 		<!-- Logika Interaksi Pengubah Tema -->
 		<script>
 			document.addEventListener("astro:page-load", () => {
-				const toggleBtn = document.getElementById("themeToggle");
-				
-				if (toggleBtn) {
-					toggleBtn.addEventListener("click", () => {
-						const element = document.documentElement;
-						element.classList.toggle("dark");
-						
-						const isDark = element.classList.contains("dark");
-						localStorage.setItem("theme", isDark ? "dark" : "light");
-					});
-				}
+				const handleToggle = () => {
+					const element = document.documentElement;
+					element.classList.toggle("dark");
+					const isDark = element.classList.contains("dark");
+					localStorage.setItem("theme", isDark ? "dark" : "light");
+				};
+
+				document.getElementById("themeToggle")?.addEventListener("click", handleToggle);
+				document.getElementById("themeToggleMobile")?.addEventListener("click", handleToggle);
 			});
 		</script>
 
@@ -238,9 +223,3 @@ const { title } = Astro.props;
 		</script>
 	</body>
 </html>
-
-<style is:global>
-	body {
-		font-family: 'Inter', sans-serif;
-	}
-</style>
