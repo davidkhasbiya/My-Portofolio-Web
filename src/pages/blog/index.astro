@@ -25,7 +25,7 @@ const isValidThumbnail = (thumbnail?: string) => Boolean(thumbnail && existingTh
 		{featuredPost && (
 			<section id="featured-post-section" aria-labelledby="featured-post-heading" data-title={featuredPost.data.title.toLowerCase()} data-description={(featuredPost.data.description || '').toLowerCase()}>
 				<p class="text-xs font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase mb-5">Tulisan Terbaru</p>
-				<article class="grid overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] md:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.65fr)]">
+				<article class="grid overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] md:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.65fr)]">
 					<div class="flex flex-col justify-center p-6 md:p-8 lg:p-10 order-2 md:order-1">
 						{featuredPost.data.tags && (
 							<div class="mb-4 flex flex-wrap gap-2">
@@ -85,7 +85,7 @@ const isValidThumbnail = (thumbnail?: string) => Boolean(thumbnail && existingTh
 
 			<div id="posts-container" class="grid grid-cols-1 gap-5 md:grid-cols-2">
 				{remainingPosts.map((post, index) => (
-					<article class="blog-item group overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] transition-colors hover:border-[var(--color-accent)]" data-title={post.data.title.toLowerCase()} data-description={(post.data.description || '').toLowerCase()} data-date={post.data.pubDate.valueOf()}>
+					<article class="blog-item group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] transition-colors hover:border-[var(--color-accent)]" data-title={post.data.title.toLowerCase()} data-description={(post.data.description || '').toLowerCase()} data-date={post.data.pubDate.valueOf()}>
 						<a href={`/blog/${post.id}`} class="block focus:outline-none">
 							<div class="relative aspect-[16/7] border-b border-[var(--color-border)] bg-[var(--color-surface-muted)]" aria-hidden="true">
 								{isValidThumbnail(post.data.thumbnail) ? (
