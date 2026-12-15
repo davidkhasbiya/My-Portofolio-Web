@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	showLogout?: boolean;
+	adminEmail?: string;
+}
+
+const { title, showLogout = false, adminEmail } = Astro.props;
+---
+
+<!doctype html>
+<html lang="id">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="robots" content="noindex, nofollow, noarchive" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>{title}</title>
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+
+		<script is:inline>
+			(() => {
+				const theme =
+					typeof localStorage !== 'undefined' && localStorage.getItem('theme')
+						? localStorage.getItem('theme')
+						: window.matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light';
+				document.documentElement.classList.toggle('dark', theme === 'dark');
+			})();
+		</script>
+	</head>
+	<body class="bg-[var(--color-background)] text-[var(--color-text)] font-sans antialiased min-h-screen">
+		<div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 md:py-10 min-h-screen flex flex-col">
+			<header class="flex items-center justify-between gap-4 pb-6 mb-8 border-b border-[var(--color-border)]">
+				<div class="flex items-center gap-4">
+					<a href="/admin" class="text-sm font-semibold tracking-tight text-[var(--color-text)]">
+						Admin CMS
+					</a>
+					{showLogout && (
+						<nav aria-label="Admin Navigation" class="flex items-center gap-3 text-xs font-medium text-[var(--color-text-secondary)]">
+							<a href="/admin" class="hover:text-[var(--color-text)] transition-colors">Projects</a>
+							<a href="/admin/certificates" class="hover:text-[var(--color-text)] transition-colors">Certificates</a>
+							<a href="/admin/blog" class="hover:text-[var(--color-text)] transition-colors">Blog</a>
+						</nav>
+					)}
+					{adminEmail && (
+						<span class="hidden sm:inline-block text-xs text-[var(--color-text-muted)]">
+							{adminEmail}
+						</span>
+					)}
+				</div>
+
+				{showLogout && (
+					<form method="POST" action="/api/auth/logout">
+						<button
+							type="submit"
+							class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)] transition-colors cursor-pointer"
+						>
+							Logout
+						</button>
+					</form>
+				)}
+			</header>
+
+			<main class="flex-1">
+				<slot />
+			</main>
+		</div>
+	</body>
+</html>

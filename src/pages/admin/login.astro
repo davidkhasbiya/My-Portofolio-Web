@@ -1,0 +1,110 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { applyPrivateNoStoreHeaders, requireAdmin } from '../../lib/auth/require-admin';
+
+export const prerender = false;
+
+const auth = await requireAdmin(Astro.request, Astro.cookies);
+if (auth.ok) {
+	return Astro.redirect('/admin', 302);
+}
+
+applyPrivateNoStoreHeaders(Astro.response.headers);
+---
+
+<AdminLayout title="Admin Login — Portfolio CMS">
+	<div class="max-w-sm mx-auto mt-10 sm:mt-16">
+		<div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-7">
+			<h1 class="text-xl font-bold tracking-tight text-[var(--color-text)] mb-1">
+				Admin Sign In
+			</h1>
+			<p class="text-xs text-[var(--color-text-secondary)] mb-6">
+				Akses khusus pemilik portfolio.
+			</p>
+
+			<form id="login-form" class="space-y-4" novalidate>
+				<div>
+					<label for="email" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+						Email
+					</label>
+					<input
+						id="email"
+						name="email"
+						type="email"
+						autocomplete="email"
+						required
+						class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+					/>
+				</div>
+
+				<div>
+					<label for="password" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+						Password
+					</label>
+					<input
+						id="password"
+						name="password"
+						type="password"
+						autocomplete="current-password"
+						required
+						class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+					/>
+				</div>
+
+				<p id="login-error" class="hidden text-xs text-red-500" role="alert"></p>
+
+				<button
+					id="login-submit"
+					type="submit"
+					class="w-full h-10 rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer"
+				>
+					Sign In
+				</button>
+			</form>
+		</div>
+	</div>
+
+	<script>
+		const form = document.getElementById('login-form') as HTMLFormElement | null;
+		const errorEl = document.getElementById('login-error') as HTMLParagraphElement | null;
+		const submitBtn = document.getElementById('login-submit') as HTMLButtonElement | null;
+
+		form?.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			if (!form || !errorEl || !submitBtn) return;
+
+			errorEl.classList.add('hidden');
+			errorEl.textContent = '';
+			submitBtn.disabled = true;
+			submitBtn.textContent = 'Memproses...';
+
+			const formData = new FormData(form);
+			const email = String(formData.get('email') ?? '').trim();
+			const password = String(formData.get('password') ?? '');
+
+			try {
+				const res = await fetch('/api/auth/login', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ email, password }),
+				});
+				const payload = await res.json().catch(() => ({}));
+
+				if (!res.ok) {
+					errorEl.textContent = payload.error || 'Gagal masuk. Periksa kembali kredensial Anda.';
+					errorEl.classList.remove('hidden');
+					submitBtn.disabled = false;
+					submitBtn.textContent = 'Sign In';
+					return;
+				}
+
+				window.location.assign('/admin');
+			} catch {
+				errorEl.textContent = 'Terjadi kesalahan jaringan. Silakan coba lagi.';
+				errorEl.classList.remove('hidden');
+				submitBtn.disabled = false;
+				submitBtn.textContent = 'Sign In';
+			}
+		});
+	</script>
+</AdminLayout>

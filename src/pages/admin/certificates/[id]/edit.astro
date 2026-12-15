@@ -1,0 +1,80 @@
+---
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import CertificateForm from '../../../../components/admin/CertificateForm.astro';
+import { applyPrivateNoStoreHeaders, requireAdmin } from '../../../../lib/auth/require-admin';
+import { isValidUuid } from '../../../../lib/validation/projects';
+import type { CertificateRecord } from '../../../../lib/validation/certificates';
+
+export const prerender = false;
+
+applyPrivateNoStoreHeaders(Astro.response.headers);
+
+const auth = await requireAdmin(Astro.request, Astro.cookies);
+
+if (!auth.ok && auth.status === 401) {
+	return Astro.redirect('/admin/login', 302);
+}
+
+if (!auth.ok && auth.status === 403) {
+	Astro.response.status = 403;
+}
+
+let certificate: CertificateRecord | null = null;
+if (auth.ok && isValidUuid(Astro.params.id)) {
+	const { data } = await auth.supabase
+		.from('certificates')
+		.select('*')
+		.eq('id', Astro.params.id)
+		.maybeSingle();
+	certificate = (data as CertificateRecord | null) ?? null;
+}
+
+if (auth.ok && !certificate) {
+	Astro.response.status = 404;
+}
+---
+
+{
+	auth.ok ? (
+		certificate ? (
+			<AdminLayout
+				title={`Edit ${certificate.title} — Admin CMS`}
+				showLogout={true}
+				adminEmail={auth.admin.email}
+			>
+				<div class="space-y-6">
+					<div>
+						<h1 class="text-2xl font-bold tracking-tight text-[var(--color-text)]">
+							Edit Sertifikat
+						</h1>
+						<p class="text-xs text-[var(--color-text-secondary)] mt-1">
+							Perbarui metadata atau ganti file PDF sertifikat.
+						</p>
+					</div>
+
+					<CertificateForm mode="edit" certificate={certificate} />
+				</div>
+			</AdminLayout>
+		) : (
+			<AdminLayout title="Not Found — Admin CMS" showLogout={true} adminEmail={auth.admin.email}>
+				<div class="max-w-md mx-auto mt-12 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center">
+					<h1 class="text-xl font-bold text-[var(--color-text)] mb-2">
+						404 — Sertifikat Tidak Ditemukan
+					</h1>
+					<a href="/admin/certificates" class="text-xs text-[var(--color-accent)] hover:underline">
+						Kembali ke Daftar Sertifikat
+					</a>
+				</div>
+			</AdminLayout>
+		)
+	) : (
+		<AdminLayout title="Unauthorized — Portfolio CMS" showLogout={true}>
+			<div class="max-w-md mx-auto mt-12 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center">
+				<h1 class="text-xl font-bold text-[var(--color-text)] mb-2">403 — Akses Ditolak</h1>
+				<p class="text-sm text-[var(--color-text-secondary)]">
+					Akun Anda tidak terdaftar sebagai admin pada portfolio ini.
+				</p>
+			</div>
+		</AdminLayout>
+	)
+}

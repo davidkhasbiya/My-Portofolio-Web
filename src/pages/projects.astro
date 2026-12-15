@@ -1,8 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { projects } from '../data/projects';
+import { getPublishedProjects } from '../lib/repositories/projects';
 import IconArrowUpRight from '../components/public/IconArrowUpRight.astro';
 
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+
+const projects = await getPublishedProjects(Astro.request, Astro.cookies);
 const softwareProjects = projects.filter((p) => p.category === 'software');
 const designProjects = projects.filter((p) => p.category === 'design');
 ---

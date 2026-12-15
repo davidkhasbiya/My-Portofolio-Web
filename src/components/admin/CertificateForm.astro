@@ -1,0 +1,220 @@
+---
+import type { CertificateRecord } from '../../lib/validation/certificates';
+
+interface Props {
+	mode: 'create' | 'edit';
+	certificate?: CertificateRecord;
+}
+
+const { mode, certificate } = Astro.props;
+const endpoint =
+	mode === 'create' ? '/api/admin/certificates' : `/api/admin/certificates/${certificate?.id}`;
+const method = mode === 'create' ? 'POST' : 'PATCH';
+---
+
+<form
+	id="certificate-form"
+	data-endpoint={endpoint}
+	data-method={method}
+	data-mode={mode}
+	class="space-y-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8"
+	novalidate
+>
+	<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+		<div>
+			<label for="title" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Nama Sertifikat *
+			</label>
+			<input
+				id="title"
+				name="title"
+				type="text"
+				required
+				value={certificate?.title ?? ''}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="title" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div>
+			<label for="issuer" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Penerbit (Issuer) *
+			</label>
+			<input
+				id="issuer"
+				name="issuer"
+				type="text"
+				required
+				value={certificate?.issuer ?? ''}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="issuer" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+	</div>
+
+	<div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+		<div>
+			<label for="year" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Tahun *
+			</label>
+			<input
+				id="year"
+				name="year"
+				type="text"
+				required
+				placeholder="2026"
+				value={certificate?.year ?? '2026'}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="year" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div>
+			<label for="category" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Kategori *
+			</label>
+			<select
+				id="category"
+				name="category"
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			>
+				<option value="certification" selected={certificate?.category !== 'competition'}>
+					Certification
+				</option>
+				<option value="competition" selected={certificate?.category === 'competition'}>
+					Competition / Achievement
+				</option>
+			</select>
+			<p data-error-for="category" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div>
+			<label for="status" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Status Publikasi *
+			</label>
+			<select
+				id="status"
+				name="status"
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			>
+				<option value="draft" selected={certificate?.status !== 'published'}>Draft</option>
+				<option value="published" selected={certificate?.status === 'published'}>Published</option>
+			</select>
+			<p data-error-for="status" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+	</div>
+
+	<div>
+		<label for="description" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+			Deskripsi (opsional)
+		</label>
+		<input
+			id="description"
+			name="description"
+			type="text"
+			value={certificate?.description ?? ''}
+			class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+		/>
+		<p data-error-for="description" class="hidden mt-1 text-xs text-red-500"></p>
+	</div>
+
+	<div>
+		<label for="pdf" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+			File PDF Sertifikat {mode === 'create' ? '*' : '(opsional, unggah untuk mengganti)'}
+		</label>
+		{certificate?.pdf_path && (
+			<p class="text-xs text-[var(--color-text-muted)] mb-2 font-mono">
+				File saat ini: {certificate.pdf_path}
+			</p>
+		)}
+		<input
+			id="pdf"
+			name="pdf"
+			type="file"
+			accept="application/pdf,.pdf"
+			required={mode === 'create'}
+			class="block w-full text-xs text-[var(--color-text-secondary)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-[var(--color-border)] file:bg-[var(--color-surface-muted)] file:text-xs file:font-medium file:text-[var(--color-text)] hover:file:border-[var(--color-accent)] cursor-pointer"
+		/>
+		<p class="text-[11px] text-[var(--color-text-muted)] mt-1">Maksimal 5 MB, format PDF.</p>
+		<p data-error-for="pdf" class="hidden mt-1 text-xs text-red-500"></p>
+	</div>
+
+	<p id="form-feedback" class="hidden text-xs" role="alert"></p>
+
+	<div class="flex items-center justify-end gap-3 pt-2">
+		<a
+			href="/admin/certificates"
+			class="px-4 py-2 rounded-lg border border-[var(--color-border)] text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors"
+		>
+			Batal
+		</a>
+		<button
+			id="certificate-submit"
+			type="submit"
+			class="px-4 py-2 rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-xs font-medium transition-colors disabled:opacity-60 cursor-pointer"
+		>
+			{mode === 'create' ? 'Simpan Sertifikat' : 'Perbarui Sertifikat'}
+		</button>
+	</div>
+</form>
+
+<script>
+	const form = document.getElementById('certificate-form') as HTMLFormElement | null;
+	const submitBtn = document.getElementById('certificate-submit') as HTMLButtonElement | null;
+	const feedbackEl = document.getElementById('form-feedback') as HTMLParagraphElement | null;
+
+	const clearErrors = () => {
+		document.querySelectorAll('[data-error-for]').forEach((el) => {
+			el.classList.add('hidden');
+			el.textContent = '';
+		});
+		if (feedbackEl) {
+			feedbackEl.classList.add('hidden');
+			feedbackEl.textContent = '';
+		}
+	};
+
+	form?.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (!form || !submitBtn || !feedbackEl) return;
+
+		clearErrors();
+		const originalText = submitBtn.textContent ?? 'Simpan';
+		submitBtn.disabled = true;
+		submitBtn.textContent = 'Mengunggah & menyimpan...';
+
+		const fd = new FormData(form);
+
+		try {
+			const res = await fetch(form.dataset.endpoint || '/api/admin/certificates', {
+				method: form.dataset.method || 'POST',
+				body: fd,
+			});
+			const data = await res.json().catch(() => ({}));
+
+			if (!res.ok) {
+				if (data.errors && typeof data.errors === 'object') {
+					for (const [field, msg] of Object.entries(data.errors)) {
+						const errEl = document.querySelector(`[data-error-for="${field}"]`);
+						if (errEl && typeof msg === 'string') {
+							errEl.textContent = msg;
+							errEl.classList.remove('hidden');
+						}
+					}
+				}
+				feedbackEl.textContent = data.error || 'Periksa kembali data yang dimasukkan.';
+				feedbackEl.className = 'text-xs text-red-500';
+				submitBtn.disabled = false;
+				submitBtn.textContent = originalText;
+				return;
+			}
+
+			window.location.assign('/admin/certificates');
+		} catch {
+			feedbackEl.textContent = 'Terjadi kesalahan jaringan. Silakan coba lagi.';
+			feedbackEl.className = 'text-xs text-red-500';
+			submitBtn.disabled = false;
+			submitBtn.textContent = originalText;
+		}
+	});
+</script>

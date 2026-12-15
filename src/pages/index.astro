@@ -1,25 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import { projects } from '../data/projects';
+import { getFeaturedPublishedProjects } from '../lib/repositories/projects';
 import IconArrowUpRight from '../components/public/IconArrowUpRight.astro';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
 
 const posts = await getCollection('blog');
 const latestPosts = posts
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 	.slice(0, 2);
 
-const featuredProjects = projects
-	.filter((project) => project.featured)
-	.sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99))
-	.map((project) => ({
-		title: project.title,
-		year: project.year,
-		description: project.featuredDescription ?? '',
-		stack: project.featuredStack ?? project.stack,
-		href: project.featuredHref ?? project.href,
-		external: project.external,
-	}));
+const featuredProjects = await getFeaturedPublishedProjects(Astro.request, Astro.cookies);
 
 const techGroups = [
 	{

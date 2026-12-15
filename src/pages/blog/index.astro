@@ -1,10 +1,21 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { getCollection } from 'astro:content';
+import { getPublishedBlogPosts } from '../../lib/repositories/blog';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+
+const rawPosts = await getPublishedBlogPosts(Astro.request, Astro.cookies);
+const posts = rawPosts.map((p) => ({
+	id: p.slug,
+	data: {
+		title: p.title,
+		description: p.description,
+		tags: p.tags,
+		thumbnail: p.thumbnail ?? undefined,
+		pubDate: p.pubDate,
+	},
+}));
 
 const featuredPost = posts[0];
 const remainingPosts = posts.slice(1);

@@ -1,0 +1,289 @@
+---
+import type { ProjectRecord } from '../../lib/validation/projects';
+
+interface Props {
+	mode: 'create' | 'edit';
+	project?: ProjectRecord;
+}
+
+const { mode, project } = Astro.props;
+const endpoint = mode === 'create' ? '/api/admin/projects' : `/api/admin/projects/${project?.id}`;
+const method = mode === 'create' ? 'POST' : 'PATCH';
+---
+
+<form
+	id="project-form"
+	data-endpoint={endpoint}
+	data-method={method}
+	class="space-y-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8"
+	novalidate
+>
+	<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+		<div>
+			<label for="title" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Judul Project *
+			</label>
+			<input
+				id="title"
+				name="title"
+				type="text"
+				required
+				value={project?.title ?? ''}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="title" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div>
+			<label for="slug" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Slug *
+			</label>
+			<input
+				id="slug"
+				name="slug"
+				type="text"
+				required
+				placeholder="contoh-project-baru"
+				value={project?.slug ?? ''}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm font-mono text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="slug" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+	</div>
+
+	<div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+		<div>
+			<label for="year" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Tahun *
+			</label>
+			<input
+				id="year"
+				name="year"
+				type="text"
+				required
+				placeholder="2026"
+				value={project?.year ?? '2026'}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="year" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div>
+			<label for="category" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Kategori *
+			</label>
+			<select
+				id="category"
+				name="category"
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			>
+				<option value="software" selected={project?.category !== 'design'}>Software Development</option>
+				<option value="design" selected={project?.category === 'design'}>UI/UX Design</option>
+			</select>
+			<p data-error-for="category" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div>
+			<label for="status" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Status Publikasi *
+			</label>
+			<select
+				id="status"
+				name="status"
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			>
+				<option value="draft" selected={project?.status !== 'published'}>Draft</option>
+				<option value="published" selected={project?.status === 'published'}>Published</option>
+			</select>
+			<p data-error-for="status" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+	</div>
+
+	<div>
+		<label for="stack" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+			Tech Stack (pisahkan dengan koma) *
+		</label>
+		<input
+			id="stack"
+			name="stack"
+			type="text"
+			required
+			placeholder="Astro, Tailwind CSS, TypeScript"
+			value={project?.stack?.join(', ') ?? ''}
+			class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+		/>
+		<p data-error-for="stack" class="hidden mt-1 text-xs text-red-500"></p>
+	</div>
+
+	<div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+		<div>
+			<label for="link_label" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Label Tautan *
+			</label>
+			<input
+				id="link_label"
+				name="link_label"
+				type="text"
+				required
+				placeholder="GitHub / Live / Figma"
+				value={project?.link_label ?? 'GitHub'}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="link_label" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div class="sm:col-span-2">
+			<label for="href" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				URL Tautan *
+			</label>
+			<input
+				id="href"
+				name="href"
+				type="text"
+				required
+				placeholder="https://github.com/..."
+				value={project?.href ?? ''}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="href" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+	</div>
+
+	<div class="flex flex-wrap items-center gap-6 pt-1">
+		<label class="inline-flex items-center gap-2 text-xs text-[var(--color-text-secondary)] cursor-pointer">
+			<input type="checkbox" name="external" checked={project?.external ?? true} class="rounded" />
+			Tautan Eksternal (buka tab baru)
+		</label>
+
+		<label class="inline-flex items-center gap-2 text-xs text-[var(--color-text-secondary)] cursor-pointer">
+			<input type="checkbox" name="featured" checked={project?.featured ?? false} class="rounded" />
+			Tampilkan di Featured Homepage
+		</label>
+	</div>
+
+	<div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+		<div>
+			<label for="featured_order" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Urutan Featured (opsional)
+			</label>
+			<input
+				id="featured_order"
+				name="featured_order"
+				type="number"
+				min="1"
+				max="99"
+				value={project?.featured_order ?? ''}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="featured_order" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div class="sm:col-span-2">
+			<label for="featured_description" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Deskripsi Featured (opsional)
+			</label>
+			<input
+				id="featured_description"
+				name="featured_description"
+				type="text"
+				value={project?.featured_description ?? ''}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="featured_description" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+	</div>
+
+	<p id="form-feedback" class="hidden text-xs" role="alert"></p>
+
+	<div class="flex items-center justify-end gap-3 pt-2">
+		<a
+			href="/admin"
+			class="px-4 py-2 rounded-lg border border-[var(--color-border)] text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors"
+		>
+			Batal
+		</a>
+		<button
+			id="project-submit"
+			type="submit"
+			class="px-4 py-2 rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-xs font-medium transition-colors disabled:opacity-60 cursor-pointer"
+		>
+			{mode === 'create' ? 'Simpan Project' : 'Perbarui Project'}
+		</button>
+	</div>
+</form>
+
+<script>
+	const form = document.getElementById('project-form') as HTMLFormElement | null;
+	const submitBtn = document.getElementById('project-submit') as HTMLButtonElement | null;
+	const feedbackEl = document.getElementById('form-feedback') as HTMLParagraphElement | null;
+
+	const clearErrors = () => {
+		document.querySelectorAll('[data-error-for]').forEach((el) => {
+			el.classList.add('hidden');
+			el.textContent = '';
+		});
+		if (feedbackEl) {
+			feedbackEl.classList.add('hidden');
+			feedbackEl.textContent = '';
+		}
+	};
+
+	form?.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (!form || !submitBtn || !feedbackEl) return;
+
+		clearErrors();
+		const originalText = submitBtn.textContent ?? 'Simpan';
+		submitBtn.disabled = true;
+		submitBtn.textContent = 'Menyimpan...';
+
+		const fd = new FormData(form);
+		const payload = {
+			title: String(fd.get('title') ?? ''),
+			slug: String(fd.get('slug') ?? ''),
+			year: String(fd.get('year') ?? ''),
+			category: String(fd.get('category') ?? 'software'),
+			status: String(fd.get('status') ?? 'draft'),
+			stack: String(fd.get('stack') ?? ''),
+			link_label: String(fd.get('link_label') ?? ''),
+			href: String(fd.get('href') ?? ''),
+			external: fd.get('external') === 'on',
+			featured: fd.get('featured') === 'on',
+			featured_order: fd.get('featured_order') ? Number(fd.get('featured_order')) : null,
+			featured_description: String(fd.get('featured_description') ?? ''),
+		};
+
+		try {
+			const res = await fetch(form.dataset.endpoint || '/api/admin/projects', {
+				method: form.dataset.method || 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload),
+			});
+			const data = await res.json().catch(() => ({}));
+
+			if (!res.ok) {
+				if (data.errors && typeof data.errors === 'object') {
+					for (const [field, msg] of Object.entries(data.errors)) {
+						const errEl = document.querySelector(`[data-error-for="${field}"]`);
+						if (errEl && typeof msg === 'string') {
+							errEl.textContent = msg;
+							errEl.classList.remove('hidden');
+						}
+					}
+				}
+				feedbackEl.textContent = data.error || 'Periksa kembali data yang dimasukkan.';
+				feedbackEl.className = 'text-xs text-red-500';
+				submitBtn.disabled = false;
+				submitBtn.textContent = originalText;
+				return;
+			}
+
+			window.location.assign('/admin');
+		} catch {
+			feedbackEl.textContent = 'Terjadi kesalahan jaringan. Silakan coba lagi.';
+			feedbackEl.className = 'text-xs text-red-500';
+			submitBtn.disabled = false;
+			submitBtn.textContent = originalText;
+		}
+	});
+</script>

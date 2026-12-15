@@ -1,24 +1,47 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { getCollection, render } from 'astro:content';
+import { getPublishedBlogPostBySlug, getPublishedBlogPosts } from '../../lib/repositories/blog';
 
-export async function getStaticPaths() {
-	const blogEntries = (await getCollection('blog')).sort(
-		(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-	);
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
 
-	return blogEntries.map((entry, index) => ({
-		params: { slug: entry.id },
-		props: {
-			entry,
-			previousPost: blogEntries[index - 1] ?? null,
-			nextPost: blogEntries[index + 1] ?? null,
-		},
-	}));
+const slug = Astro.params.slug ?? '';
+const post = await getPublishedBlogPostBySlug(Astro.request, Astro.cookies, slug);
+
+if (!post) {
+	Astro.response.status = 404;
 }
 
-const { entry, previousPost, nextPost } = Astro.props;
-const { Content } = await render(entry);
+const allPosts = post ? await getPublishedBlogPosts(Astro.request, Astro.cookies) : [];
+const currentIndex = post ? allPosts.findIndex((p) => p.slug === post.slug) : -1;
+const previousPost =
+	currentIndex > 0
+		? { id: allPosts[currentIndex - 1].slug, data: { title: allPosts[currentIndex - 1].title } }
+		: null;
+const nextPost =
+	currentIndex >= 0 && currentIndex < allPosts.length - 1
+		? { id: allPosts[currentIndex + 1].slug, data: { title: allPosts[currentIndex + 1].title } }
+		: null;
+
+const entry = post
+	? {
+			data: {
+				title: post.title,
+				description: post.description,
+				tags: post.tags,
+				thumbnail: post.thumbnail ?? undefined,
+				pubDate: post.pubDate,
+			},
+		}
+	: {
+			data: {
+				title: 'Artikel Tidak Ditemukan',
+				description: 'Artikel tidak ditemukan.',
+				tags: [] as string[],
+				thumbnail: undefined,
+				pubDate: new Date(),
+			},
+		};
 
 const existingThumbnails = new Set<string>();
 const hasThumbnail = Boolean(entry.data.thumbnail && existingThumbnails.has(entry.data.thumbnail));
@@ -86,7 +109,7 @@ const hasThumbnail = Boolean(entry.data.thumbnail && existingThumbnails.has(entr
 			[&_pre]:my-6 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-[var(--color-border)] [&_pre]:bg-zinc-950 [&_pre]:p-5 [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre]:text-zinc-100
 			[&_code]:rounded [&_code]:bg-[var(--color-surface-muted)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-[var(--color-text)]
 			[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-zinc-100">
-			<Content />
+			{post ? <Fragment set:html={post.htmlContent} /> : <p>Artikel tidak ditemukan atau belum dipublikasikan.</p>}
 		</div>
 
 		<footer class="mx-auto mt-14 max-w-3xl border-t border-[var(--color-border)] pt-8">

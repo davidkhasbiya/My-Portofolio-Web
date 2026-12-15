@@ -1,6 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import IconArrowUpRight from '../components/public/IconArrowUpRight.astro';
+import { getPublishedCertificates } from '../lib/repositories/certificates';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+
+const dbCertificates = await getPublishedCertificates(Astro.request, Astro.cookies);
 
 interface CompetitionItem {
 	title: string;

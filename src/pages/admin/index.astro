@@ -1,0 +1,185 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { applyPrivateNoStoreHeaders, requireAdmin } from '../../lib/auth/require-admin';
+import type { ProjectRecord } from '../../lib/validation/projects';
+
+export const prerender = false;
+
+applyPrivateNoStoreHeaders(Astro.response.headers);
+
+const auth = await requireAdmin(Astro.request, Astro.cookies);
+
+if (!auth.ok && auth.status === 401) {
+	return Astro.redirect('/admin/login', 302);
+}
+
+if (!auth.ok && auth.status === 403) {
+	Astro.response.status = 403;
+}
+
+let projectsList: ProjectRecord[] = [];
+let loadError = false;
+
+if (auth.ok) {
+	const { data, error } = await auth.supabase
+		.from('projects')
+		.select('*')
+		.order('year', { ascending: false })
+		.order('created_at', { ascending: false });
+
+	if (error) {
+		loadError = true;
+	} else {
+		projectsList = (data ?? []) as ProjectRecord[];
+	}
+}
+
+const totalCount = projectsList.length;
+const publishedCount = projectsList.filter((p) => p.status === 'published').length;
+const draftCount = totalCount - publishedCount;
+---
+
+{
+	auth.ok ? (
+		<AdminLayout title="Admin Dashboard — Portfolio CMS" showLogout={true} adminEmail={auth.admin.email}>
+			<div class="space-y-8">
+				<div class="flex flex-wrap items-center justify-between gap-4">
+					<div>
+						<h1 class="text-2xl font-bold tracking-tight text-[var(--color-text)]">
+							Projects
+						</h1>
+						<p class="text-xs text-[var(--color-text-secondary)] mt-1">
+							Kelola daftar proyek dan status publikasi portfolio.
+						</p>
+					</div>
+
+					<a
+						href="/admin/projects/new"
+						class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-xs font-medium transition-colors"
+					>
+						+ Tambah Project
+					</a>
+				</div>
+
+				<div class="grid grid-cols-3 gap-4">
+					<div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+						<p class="text-xs text-[var(--color-text-muted)]">Total</p>
+						<p class="text-2xl font-bold text-[var(--color-text)] mt-1">{totalCount}</p>
+					</div>
+					<div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+						<p class="text-xs text-[var(--color-text-muted)]">Published</p>
+						<p class="text-2xl font-bold text-[var(--color-text)] mt-1">{publishedCount}</p>
+					</div>
+					<div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+						<p class="text-xs text-[var(--color-text-muted)]">Draft</p>
+						<p class="text-2xl font-bold text-[var(--color-text)] mt-1">{draftCount}</p>
+					</div>
+				</div>
+
+				{loadError ? (
+					<div class="rounded-2xl border border-red-500/30 bg-[var(--color-surface)] p-6 text-sm text-red-500">
+						Gagal memuat daftar project dari database.
+					</div>
+				) : projectsList.length === 0 ? (
+					<div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center">
+						<p class="text-sm text-[var(--color-text-secondary)]">
+							Belum ada project tersimpan di database.
+						</p>
+					</div>
+				) : (
+					<div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] divide-y divide-[var(--color-border)]">
+						{projectsList.map((project) => (
+							<div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+								<div class="min-w-0">
+									<div class="flex flex-wrap items-center gap-2">
+										<h2 class="text-sm font-semibold text-[var(--color-text)] truncate">
+											{project.title}
+										</h2>
+										<span
+											class={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
+												project.status === 'published'
+													? 'bg-[var(--color-accent)]/15 text-[var(--color-accent)]'
+													: 'bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]'
+											}`}
+										>
+											{project.status}
+										</span>
+										{project.featured && (
+											<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--color-surface-muted)] text-[var(--color-text-secondary)]">
+												featured
+											</span>
+										)}
+									</div>
+									<p class="text-xs text-[var(--color-text-muted)] mt-1">
+										{project.year} · {project.category} · {project.stack.join(', ')}
+									</p>
+								</div>
+
+								<div class="flex items-center gap-2 shrink-0">
+									<a
+										href={`/admin/projects/${project.id}/edit`}
+										class="px-3 py-1.5 rounded-lg border border-[var(--color-border)] text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)] transition-colors"
+									>
+										Edit
+									</a>
+									<button
+										type="button"
+										data-delete-id={project.id}
+										data-delete-title={project.title}
+										class="delete-project-btn px-3 py-1.5 rounded-lg border border-[var(--color-border)] text-xs font-medium text-red-500 hover:border-red-500 transition-colors cursor-pointer"
+									>
+										Hapus
+									</button>
+								</div>
+							</div>
+						))}
+					</div>
+				)}
+			</div>
+
+			<script>
+				document.querySelectorAll('.delete-project-btn').forEach((btn) => {
+					btn.addEventListener('click', async () => {
+						const el = btn as HTMLButtonElement;
+						const id = el.dataset.deleteId;
+						const title = el.dataset.deleteTitle || 'project ini';
+						if (!id) return;
+
+						if (!window.confirm(`Hapus "${title}" secara permanen?`)) {
+							return;
+						}
+
+						el.disabled = true;
+						el.textContent = 'Menghapus...';
+
+						try {
+							const res = await fetch(`/api/admin/projects/${id}`, {
+								method: 'DELETE',
+							});
+							if (res.ok) {
+								window.location.reload();
+								return;
+							}
+							const data = await res.json().catch(() => ({}));
+							window.alert(data.error || 'Gagal menghapus project.');
+						} catch {
+							window.alert('Terjadi kesalahan jaringan.');
+						}
+
+						el.disabled = false;
+						el.textContent = 'Hapus';
+					});
+				});
+			</script>
+		</AdminLayout>
+	) : (
+		<AdminLayout title="Unauthorized — Portfolio CMS" showLogout={true}>
+			<div class="max-w-md mx-auto mt-12 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center">
+				<h1 class="text-xl font-bold text-[var(--color-text)] mb-2">403 — Akses Ditolak</h1>
+				<p class="text-sm text-[var(--color-text-secondary)]">
+					Akun Anda tidak terdaftar sebagai admin pada portfolio ini.
+				</p>
+			</div>
+		</AdminLayout>
+	)
+}

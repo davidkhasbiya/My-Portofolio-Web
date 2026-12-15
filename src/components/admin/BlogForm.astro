@@ -1,0 +1,254 @@
+---
+import type { BlogPostRecord } from '../../lib/validation/blog';
+
+interface Props {
+	mode: 'create' | 'edit';
+	post?: BlogPostRecord;
+}
+
+const { mode, post } = Astro.props;
+const endpoint = mode === 'create' ? '/api/admin/blog' : `/api/admin/blog/${post?.id}`;
+const method = mode === 'create' ? 'POST' : 'PATCH';
+const publishedDateValue = post?.published_at ? post.published_at.slice(0, 10) : '';
+---
+
+<form
+	id="blog-form"
+	data-endpoint={endpoint}
+	data-method={method}
+	data-mode={mode}
+	class="space-y-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8"
+	novalidate
+>
+	<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+		<div>
+			<label for="title" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Judul Artikel *
+			</label>
+			<input
+				id="title"
+				name="title"
+				type="text"
+				required
+				value={post?.title ?? ''}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="title" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div>
+			<label for="slug" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Slug *
+			</label>
+			<input
+				id="slug"
+				name="slug"
+				type="text"
+				required
+				placeholder="judul-artikel-anda"
+				value={post?.slug ?? ''}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm font-mono text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="slug" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+	</div>
+
+	<div>
+		<label for="description" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+			Ringkasan (Description) *
+		</label>
+		<input
+			id="description"
+			name="description"
+			type="text"
+			required
+			value={post?.description ?? ''}
+			class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+		/>
+		<p data-error-for="description" class="hidden mt-1 text-xs text-red-500"></p>
+	</div>
+
+	<div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+		<div>
+			<label for="tags" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Tags (pisahkan koma)
+			</label>
+			<input
+				id="tags"
+				name="tags"
+				type="text"
+				placeholder="Astro, Linux, Backend"
+				value={post?.tags?.join(', ') ?? ''}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="tags" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div>
+			<label for="published_at" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Tanggal Publikasi
+			</label>
+			<input
+				id="published_at"
+				name="published_at"
+				type="date"
+				value={publishedDateValue}
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<p data-error-for="published_at" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div>
+			<label for="status" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Status Publikasi *
+			</label>
+			<select
+				id="status"
+				name="status"
+				class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			>
+				<option value="draft" selected={post?.status !== 'published'}>Draft</option>
+				<option value="published" selected={post?.status === 'published'}>Published</option>
+			</select>
+			<p data-error-for="status" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+	</div>
+
+	<div>
+		<label for="thumbnail_path" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+			Thumbnail URL / Path (opsional)
+		</label>
+		<input
+			id="thumbnail_path"
+			name="thumbnail_path"
+			type="text"
+			placeholder="https://... atau /images/..."
+			value={post?.thumbnail_path ?? ''}
+			class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+		/>
+		<p data-error-for="thumbnail_path" class="hidden mt-1 text-xs text-red-500"></p>
+	</div>
+
+	<div>
+		<label for="content" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+			Konten Artikel (Markdown) *
+		</label>
+		<textarea
+			id="content"
+			name="content"
+			rows="14"
+			required
+			placeholder="# Judul&#10;&#10;Tulis artikel dalam format Markdown..."
+			class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm font-mono text-[var(--color-text)] leading-relaxed focus:outline-none focus:border-[var(--color-accent)]"
+		>{post?.content ?? ''}</textarea>
+		<p data-error-for="content" class="hidden mt-1 text-xs text-red-500"></p>
+	</div>
+
+	<p id="form-feedback" class="hidden text-xs" role="alert"></p>
+
+	<div class="flex items-center justify-end gap-3 pt-2">
+		<a
+			href="/admin/blog"
+			class="px-4 py-2 rounded-lg border border-[var(--color-border)] text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors"
+		>
+			Batal
+		</a>
+		<button
+			id="blog-submit"
+			type="submit"
+			class="px-4 py-2 rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-xs font-medium transition-colors disabled:opacity-60 cursor-pointer"
+		>
+			{mode === 'create' ? 'Simpan Artikel' : 'Perbarui Artikel'}
+		</button>
+	</div>
+</form>
+
+<script>
+	const form = document.getElementById('blog-form') as HTMLFormElement | null;
+	const titleInput = document.getElementById('title') as HTMLInputElement | null;
+	const slugInput = document.getElementById('slug') as HTMLInputElement | null;
+	const submitBtn = document.getElementById('blog-submit') as HTMLButtonElement | null;
+	const feedbackEl = document.getElementById('form-feedback') as HTMLParagraphElement | null;
+
+	let slugManuallyEdited = form?.dataset.mode === 'edit';
+
+	slugInput?.addEventListener('input', () => {
+		slugManuallyEdited = true;
+	});
+
+	titleInput?.addEventListener('input', () => {
+		if (slugManuallyEdited || !slugInput) return;
+		slugInput.value = titleInput.value
+			.toLowerCase()
+			.trim()
+			.replace(/[^a-z0-9\s-]/g, '')
+			.replace(/\s+/g, '-')
+			.replace(/-+/g, '-');
+	});
+
+	const clearErrors = () => {
+		document.querySelectorAll('[data-error-for]').forEach((el) => {
+			el.classList.add('hidden');
+			el.textContent = '';
+		});
+		if (feedbackEl) {
+			feedbackEl.classList.add('hidden');
+			feedbackEl.textContent = '';
+		}
+	};
+
+	form?.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (!form || !submitBtn || !feedbackEl) return;
+
+		clearErrors();
+		const originalText = submitBtn.textContent ?? 'Simpan';
+		submitBtn.disabled = true;
+		submitBtn.textContent = 'Menyimpan...';
+
+		const fd = new FormData(form);
+		const payload = {
+			title: String(fd.get('title') ?? ''),
+			slug: String(fd.get('slug') ?? ''),
+			description: String(fd.get('description') ?? ''),
+			tags: String(fd.get('tags') ?? ''),
+			published_at: String(fd.get('published_at') ?? ''),
+			status: String(fd.get('status') ?? 'draft'),
+			thumbnail_path: String(fd.get('thumbnail_path') ?? ''),
+			content: String(fd.get('content') ?? ''),
+		};
+
+		try {
+			const res = await fetch(form.dataset.endpoint || '/api/admin/blog', {
+				method: form.dataset.method || 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload),
+			});
+			const data = await res.json().catch(() => ({}));
+
+			if (!res.ok) {
+				if (data.errors && typeof data.errors === 'object') {
+					for (const [field, msg] of Object.entries(data.errors)) {
+						const errEl = document.querySelector(`[data-error-for="${field}"]`);
+						if (errEl && typeof msg === 'string') {
+							errEl.textContent = msg;
+							errEl.classList.remove('hidden');
+						}
+					}
+				}
+				feedbackEl.textContent = data.error || 'Periksa kembali data yang dimasukkan.';
+				feedbackEl.className = 'text-xs text-red-500';
+				submitBtn.disabled = false;
+				submitBtn.textContent = originalText;
+				return;
+			}
+
+			window.location.assign('/admin/blog');
+		} catch {
+			feedbackEl.textContent = 'Terjadi kesalahan jaringan. Silakan coba lagi.';
+			feedbackEl.className = 'text-xs text-red-500';
+			submitBtn.disabled = false;
+			submitBtn.textContent = originalText;
+		}
+	});
+</script>
