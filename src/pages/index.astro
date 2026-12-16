@@ -1,16 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getCollection } from 'astro:content';
+import { getPublishedBlogPosts } from '../lib/repositories/blog';
 import { getFeaturedPublishedProjects } from '../lib/repositories/projects';
 import IconArrowUpRight from '../components/public/IconArrowUpRight.astro';
 
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
 
-const posts = await getCollection('blog');
-const latestPosts = posts
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.slice(0, 2);
+const posts = await getPublishedBlogPosts(Astro.request, Astro.cookies);
+const latestPosts = posts.slice(0, 2);
 
 const featuredProjects = await getFeaturedPublishedProjects(Astro.request, Astro.cookies);
 
@@ -182,22 +180,28 @@ const techGroups = [
 
 			<div class="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
 				{
-					latestPosts.map((post) => (
-						<a
-							href={`/blog/${post.id}`}
-							class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-4 group"
-						>
-							<span class="text-sm md:text-base font-medium text-[var(--color-text)] group-hover:text-[var(--color-accent)] transition-colors">
-								{post.data.title}
-							</span>
-							<time
-								datetime={post.data.pubDate.toISOString()}
-								class="text-xs font-mono text-[var(--color-text-muted)] shrink-0"
+					latestPosts.length > 0 ? (
+						latestPosts.map((post) => (
+							<a
+								href={`/blog/${post.slug}`}
+								class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-4 group"
 							>
-								{post.data.pubDate.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}
-							</time>
-						</a>
-					))
+								<span class="text-sm md:text-base font-medium text-[var(--color-text)] group-hover:text-[var(--color-accent)] transition-colors">
+									{post.title}
+								</span>
+								<time
+									datetime={post.pubDate.toISOString()}
+									class="text-xs font-mono text-[var(--color-text-muted)] shrink-0"
+								>
+									{post.pubDate.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}
+								</time>
+							</a>
+						))
+					) : (
+						<p class="py-4 text-sm text-[var(--color-text-secondary)]">
+							Belum ada artikel yang dipublikasikan.
+						</p>
+					)
 				}
 			</div>
 		</section>

@@ -1,5 +1,4 @@
 import type { AstroCookies } from 'astro';
-import { getCollection } from 'astro:content';
 import { createSupabaseServerClient } from '../supabase/server';
 import { renderSafeMarkdown } from '../markdown';
 
@@ -38,17 +37,7 @@ export async function getPublishedBlogPosts(
 	cookies: AstroCookies,
 ): Promise<PublicBlogSummary[]> {
 	if (!isSupabaseConfigured()) {
-		const entries = await getCollection('blog');
-		return entries
-			.map((entry) => ({
-				slug: entry.id,
-				title: entry.data.title,
-				description: entry.data.description ?? '',
-				tags: entry.data.tags ?? [],
-				thumbnail: entry.data.thumbnail ?? null,
-				pubDate: entry.data.pubDate,
-			}))
-			.sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+		return [];
 	}
 
 	try {
@@ -83,19 +72,7 @@ export async function getPublishedBlogPostBySlug(
 	slug: string,
 ): Promise<PublicBlogDetail | null> {
 	if (!isSupabaseConfigured()) {
-		const entries = await getCollection('blog');
-		const entry = entries.find((item) => item.id === slug);
-		if (!entry) return null;
-
-		return {
-			slug: entry.id,
-			title: entry.data.title,
-			description: entry.data.description ?? '',
-			tags: entry.data.tags ?? [],
-			thumbnail: entry.data.thumbnail ?? null,
-			pubDate: entry.data.pubDate,
-			htmlContent: renderSafeMarkdown(entry.body ?? ''),
-		};
+		return null;
 	}
 
 	try {

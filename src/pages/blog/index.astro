@@ -20,8 +20,20 @@ const posts = rawPosts.map((p) => ({
 const featuredPost = posts[0];
 const remainingPosts = posts.slice(1);
 
-const existingThumbnails = new Set<string>();
-const isValidThumbnail = (thumbnail?: string) => Boolean(thumbnail && existingThumbnails.has(thumbnail));
+const isValidThumbnail = (thumbnail?: string): boolean => {
+	if (!thumbnail) return false;
+	const trimmed = thumbnail.trim();
+	if (!trimmed) return false;
+	if (trimmed.startsWith('/')) {
+		return trimmed.length > 1 && !trimmed.startsWith('//');
+	}
+	try {
+		const parsed = new URL(trimmed);
+		return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+	} catch {
+		return false;
+	}
+};
 ---
 
 <Layout
@@ -64,7 +76,7 @@ const isValidThumbnail = (thumbnail?: string) => Boolean(thumbnail && existingTh
 
 					<div class="relative min-h-52 border-b border-[var(--color-border)] bg-[var(--color-surface-muted)] md:min-h-72 md:border-b-0 md:border-l order-1 md:order-2" aria-hidden="true">
 						{isValidThumbnail(featuredPost.data.thumbnail) ? (
-							<img src={featuredPost.data.thumbnail} alt="" loading="eager" class="absolute inset-0 h-full w-full object-cover" />
+							<img src={featuredPost.data.thumbnail} alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" class="absolute inset-0 h-full w-full object-cover" />
 						) : (
 							<div class="absolute inset-0 flex items-end p-6 md:p-8">
 								<div class="w-full border-t border-[var(--color-border)] pt-4">
@@ -103,7 +115,7 @@ const isValidThumbnail = (thumbnail?: string) => Boolean(thumbnail && existingTh
 						<a href={`/blog/${post.id}`} class="block">
 							<div class="relative aspect-[16/7] border-b border-[var(--color-border)] bg-[var(--color-surface-muted)]" aria-hidden="true">
 								{isValidThumbnail(post.data.thumbnail) ? (
-									<img src={post.data.thumbnail} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
+									<img src={post.data.thumbnail} alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" class="absolute inset-0 h-full w-full object-cover" />
 								) : (
 									<div class="absolute inset-0 flex items-end p-5">
 										<div class="flex w-full items-end justify-between border-t border-[var(--color-border)] pt-3">
