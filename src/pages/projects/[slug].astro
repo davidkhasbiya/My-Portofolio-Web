@@ -1,0 +1,232 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import IconArrowUpRight from '../../components/public/IconArrowUpRight.astro';
+import { getPublishedProjectBySlug } from '../../lib/repositories/projects';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+
+const slug = Astro.params.slug ?? '';
+const project = await getPublishedProjectBySlug(Astro.request, Astro.cookies, slug);
+
+if (!project) {
+	Astro.response.status = 404;
+}
+
+const pageTitle = project ? `${project.title} — Projects` : 'Project Tidak Ditemukan — Projects';
+const pageDescription =
+	project?.overview?.slice(0, 160) ||
+	project?.featuredDescription ||
+	(project ? `Detail proyek ${project.title} (${project.year}).` : 'Proyek tidak ditemukan.');
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+	{
+		project ? (
+			<article class="space-y-12 md:space-y-16 py-2">
+				<!-- BACK NAVIGATION -->
+				<div>
+					<a
+						href="/projects"
+						class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] transition-colors"
+					>
+						<span aria-hidden="true">←</span> Back to Projects
+					</a>
+				</div>
+
+				<!-- PROJECT HEADER -->
+				<header class="space-y-5">
+					<div class="flex flex-wrap items-center gap-2.5 text-xs">
+						<span class="font-mono text-[var(--color-text-muted)] bg-[var(--color-surface-muted)] px-2.5 py-0.5 rounded-full">
+							{project.year}
+						</span>
+						<span class="font-semibold tracking-[0.06em] uppercase text-[var(--color-text-muted)] bg-[var(--color-surface-muted)] px-2.5 py-0.5 rounded-full">
+							{project.category === 'design' ? 'UI/UX Design' : 'Software Development'}
+						</span>
+					</div>
+
+					<h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-text)]">
+						{project.title}
+					</h1>
+
+					{project.stack.length > 0 && (
+						<div class="flex flex-wrap gap-1.5">
+							{project.stack.map((tech) => (
+								<span class="text-xs font-medium text-[var(--color-text-secondary)] bg-[var(--color-surface-muted)] px-2.5 py-1 rounded-full">
+									{tech}
+								</span>
+							))}
+						</div>
+					)}
+
+					{(project.githubUrl || project.liveDemoUrl) && (
+						<div class="flex flex-wrap items-center gap-3 pt-1">
+							{project.liveDemoUrl && (
+								<a
+									href={project.liveDemoUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-xs font-medium transition-colors"
+								>
+									Live Demo <IconArrowUpRight />
+								</a>
+							)}
+							{project.githubUrl && (
+								<a
+									href={project.githubUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] text-xs font-medium text-[var(--color-text)] transition-colors"
+								>
+									GitHub Repository <IconArrowUpRight />
+								</a>
+							)}
+						</div>
+					)}
+				</header>
+
+				<!-- MAIN PREVIEW -->
+				<section aria-label="Main preview">
+					<div class="relative aspect-video w-full overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)]">
+						{project.previewImageUrl ? (
+							<img
+								src={project.previewImageUrl}
+								alt={`Preview utama ${project.title}`}
+								loading="eager"
+								decoding="async"
+								onerror="this.style.display='none'"
+								class="h-full w-full object-cover"
+							/>
+						) : (
+							<div class="flex h-full w-full items-end justify-between p-6 md:p-8">
+								<span class="text-xs font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase">
+									{project.category === 'design' ? 'UI/UX Design' : 'Software Development'}
+								</span>
+								<span class="font-mono text-sm text-[var(--color-text-muted)]">
+									{project.year}
+								</span>
+							</div>
+						)}
+					</div>
+				</section>
+
+				<!-- OVERVIEW -->
+				{project.overview && (
+					<section aria-labelledby="overview-heading" class="space-y-3 max-w-3xl">
+						<h2
+							id="overview-heading"
+							class="text-xs font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase"
+						>
+							Project Overview
+						</h2>
+						<p class="text-sm md:text-base text-[var(--color-text-secondary)] leading-relaxed whitespace-pre-line">
+							{project.overview}
+						</p>
+					</section>
+				)}
+
+				<!-- PROBLEM & SOLUTION -->
+				{(project.problem || project.solution) && (
+					<section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+						{project.problem && (
+							<div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 space-y-3">
+								<h2 class="text-xs font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase">
+									Background / Problem
+								</h2>
+								<p class="text-sm text-[var(--color-text-secondary)] leading-relaxed whitespace-pre-line">
+									{project.problem}
+								</p>
+							</div>
+						)}
+						{project.solution && (
+							<div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 space-y-3">
+								<h2 class="text-xs font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase">
+									Solution
+								</h2>
+								<p class="text-sm text-[var(--color-text-secondary)] leading-relaxed whitespace-pre-line">
+									{project.solution}
+								</p>
+							</div>
+						)}
+					</section>
+				)}
+
+				<!-- KEY FEATURES -->
+				{project.features.length > 0 && (
+					<section aria-labelledby="features-heading" class="space-y-4 max-w-3xl">
+						<h2
+							id="features-heading"
+							class="text-xs font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase"
+						>
+							Key Features
+						</h2>
+						<ul class="space-y-2.5">
+							{project.features.map((feature) => (
+								<li class="flex items-start gap-2.5 text-sm md:text-base text-[var(--color-text-secondary)]">
+									<span class="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--color-accent)] shrink-0" aria-hidden="true" />
+									<span>{feature}</span>
+								</li>
+							))}
+						</ul>
+					</section>
+				)}
+
+				<!-- GALLERY -->
+				{project.gallery.length > 0 && (
+					<section aria-labelledby="gallery-heading" class="space-y-5">
+						<h2
+							id="gallery-heading"
+							class="text-xs font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase"
+						>
+							Gallery
+						</h2>
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+							{project.gallery.map((img) => (
+								<figure class="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+									<img
+										src={img.publicUrl}
+										alt={img.altText || `${project.title} gallery`}
+										loading="lazy"
+										decoding="async"
+										onerror="this.style.display='none'"
+										class="aspect-video w-full object-cover"
+									/>
+									{img.altText && (
+										<figcaption class="px-4 py-2.5 text-xs text-[var(--color-text-secondary)] border-t border-[var(--color-border)]">
+											{img.altText}
+										</figcaption>
+									)}
+								</figure>
+							))}
+						</div>
+					</section>
+				)}
+
+				<!-- BOTTOM BACK NAVIGATION -->
+				<div class="pt-6 border-t border-[var(--color-border)]">
+					<a
+						href="/projects"
+						class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] transition-colors"
+					>
+						<span aria-hidden="true">←</span> Back to Projects
+					</a>
+				</div>
+			</article>
+		) : (
+			<section class="py-16 text-center space-y-4">
+				<h1 class="text-2xl font-bold text-[var(--color-text)]">404 — Project Tidak Ditemukan</h1>
+				<p class="text-sm text-[var(--color-text-secondary)]">
+					Proyek yang Anda cari tidak tersedia atau belum dipublikasikan.
+				</p>
+				<div class="pt-2">
+					<a
+						href="/projects"
+						class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-xs font-medium transition-colors"
+					>
+						<span aria-hidden="true">←</span> Back to Projects
+					</a>
+				</div>
+			</section>
+		)
+	}
+</Layout>

@@ -43,6 +43,28 @@ const designProjects = projects.filter((p) => p.category === 'design');
 						{softwareProjects.map((project) => (
 							<article class="flex flex-col justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 md:p-6 hover:border-[var(--color-accent)] transition-colors">
 								<div>
+									<div class="relative aspect-video w-full overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] mb-4">
+										{project.previewImageUrl ? (
+											<img
+												src={project.previewImageUrl}
+												alt={project.title}
+												loading="lazy"
+												decoding="async"
+												onerror="this.style.display='none'"
+												class="h-full w-full object-cover"
+											/>
+										) : (
+											<div class="flex h-full w-full items-end justify-between p-4">
+												<span class="text-[11px] font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase">
+													Software
+												</span>
+												<span class="font-mono text-xs text-[var(--color-text-muted)]">
+													{project.year}
+												</span>
+											</div>
+										)}
+									</div>
+
 									<div class="flex items-start justify-between gap-3 mb-4">
 										<h3 class="text-lg font-semibold text-[var(--color-text)]">
 											{project.title}
@@ -61,7 +83,17 @@ const designProjects = projects.filter((p) => p.category === 'design');
 									</div>
 								</div>
 
-								<div class="pt-3 border-t border-[var(--color-border)] flex items-center justify-end">
+								<div class="pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
+									{project.slug ? (
+										<a
+											href={`/projects/${project.slug}`}
+											class="text-xs font-medium text-[var(--color-text)] hover:text-[var(--color-accent)] hover:underline inline-flex items-center gap-1"
+										>
+											View Details <span aria-hidden="true">→</span>
+										</a>
+									) : (
+										<span />
+									)}
 									<a
 										href={project.href}
 										target={project.external ? '_blank' : undefined}
@@ -95,6 +127,28 @@ const designProjects = projects.filter((p) => p.category === 'design');
 						{designProjects.map((project) => (
 							<article class="flex flex-col justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 md:p-6 hover:border-[var(--color-accent)] transition-colors">
 								<div>
+									<div class="relative aspect-video w-full overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] mb-4">
+										{project.previewImageUrl ? (
+											<img
+												src={project.previewImageUrl}
+												alt={project.title}
+												loading="lazy"
+												decoding="async"
+												onerror="this.style.display='none'"
+												class="h-full w-full object-cover"
+											/>
+										) : (
+											<div class="flex h-full w-full items-end justify-between p-4">
+												<span class="text-[11px] font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase">
+													UI/UX Design
+												</span>
+												<span class="font-mono text-xs text-[var(--color-text-muted)]">
+													{project.year}
+												</span>
+											</div>
+										)}
+									</div>
+
 									<div class="flex items-start justify-between gap-3 mb-4">
 										<h3 class="text-lg font-semibold text-[var(--color-text)]">
 											{project.title}
@@ -113,7 +167,17 @@ const designProjects = projects.filter((p) => p.category === 'design');
 									</div>
 								</div>
 
-								<div class="pt-3 border-t border-[var(--color-border)] flex items-center justify-end">
+								<div class="pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
+									{project.slug ? (
+										<a
+											href={`/projects/${project.slug}`}
+											class="text-xs font-medium text-[var(--color-text)] hover:text-[var(--color-accent)] hover:underline inline-flex items-center gap-1"
+										>
+											View Details <span aria-hidden="true">→</span>
+										</a>
+									) : (
+										<span />
+									)}
 									<a
 										href={project.href}
 										target={project.external ? '_blank' : undefined}

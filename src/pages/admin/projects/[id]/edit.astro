@@ -18,7 +18,18 @@ if (!auth.ok && auth.status === 403) {
 	Astro.response.status = 403;
 }
 
+interface GalleryImageItem {
+	id: string;
+	storage_path: string;
+	alt_text: string;
+	sort_order: number;
+	publicUrl: string;
+}
+
 let project: ProjectRecord | null = null;
+let mainImageUrl: string | null = null;
+let galleryImages: GalleryImageItem[] = [];
+
 if (auth.ok && isValidUuid(Astro.params.id)) {
 	const { data } = await auth.supabase
 		.from('projects')
@@ -26,6 +37,33 @@ if (auth.ok && isValidUuid(Astro.params.id)) {
 		.eq('id', Astro.params.id)
 		.maybeSingle();
 	project = (data as ProjectRecord | null) ?? null;
+
+	if (project) {
+		if (project.preview_image_path) {
+			mainImageUrl = auth.supabase.storage
+				.from('portfolio-media')
+				.getPublicUrl(project.preview_image_path).data.publicUrl;
+		}
+
+		const { data: imgRows } = await auth.supabase
+			.from('project_images')
+			.select('id, storage_path, alt_text, sort_order')
+			.eq('project_id', project.id)
+			.order('sort_order', { ascending: true })
+			.order('created_at', { ascending: true });
+
+		if (Array.isArray(imgRows)) {
+			galleryImages = imgRows.map((row) => ({
+				id: row.id,
+				storage_path: row.storage_path,
+				alt_text: row.alt_text ?? '',
+				sort_order: row.sort_order ?? 0,
+				publicUrl: auth.supabase.storage
+					.from('portfolio-media')
+					.getPublicUrl(row.storage_path).data.publicUrl,
+			}));
+		}
+	}
 }
 
 if (auth.ok && !project) {
@@ -51,7 +89,12 @@ if (auth.ok && !project) {
 						</p>
 					</div>
 
-					<ProjectForm mode="edit" project={project} />
+					<ProjectForm
+					mode="edit"
+					project={project}
+					mainImageUrl={mainImageUrl}
+					galleryImages={galleryImages}
+				/>
 				</div>
 			</AdminLayout>
 		) : (

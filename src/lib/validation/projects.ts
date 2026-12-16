@@ -11,6 +11,13 @@ export interface ProjectRecord {
 	featured: boolean;
 	featured_order: number | null;
 	featured_description: string | null;
+	overview: string | null;
+	problem: string | null;
+	solution: string | null;
+	features: string[];
+	preview_image_path: string | null;
+	github_url: string | null;
+	live_demo_url: string | null;
 	status: 'draft' | 'published';
 	created_at: string;
 	updated_at: string;
@@ -28,6 +35,12 @@ export interface ProjectInput {
 	featured: boolean;
 	featured_order: number | null;
 	featured_description: string | null;
+	overview: string | null;
+	problem: string | null;
+	solution: string | null;
+	features: string[];
+	github_url: string | null;
+	live_demo_url: string | null;
 	status: 'draft' | 'published';
 }
 
@@ -43,6 +56,15 @@ function isValidHref(value: string): boolean {
 	if (value.startsWith('/')) {
 		return value.length > 1 && !value.startsWith('//');
 	}
+	try {
+		const parsed = new URL(value);
+		return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+	} catch {
+		return false;
+	}
+}
+
+function isValidHttpUrl(value: string): boolean {
 	try {
 		const parsed = new URL(value);
 		return parsed.protocol === 'https:' || parsed.protocol === 'http:';
@@ -118,6 +140,37 @@ export function validateProjectPayload(
 		errors.featured_description = 'Deskripsi featured maksimal 500 karakter.';
 	}
 
+	const rawOverview = typeof body.overview === 'string' ? body.overview.trim() : '';
+	const overview = rawOverview ? rawOverview : null;
+
+	const rawProblem = typeof body.problem === 'string' ? body.problem.trim() : '';
+	const problem = rawProblem ? rawProblem : null;
+
+	const rawSolution = typeof body.solution === 'string' ? body.solution.trim() : '';
+	const solution = rawSolution ? rawSolution : null;
+
+	let features: string[] = [];
+	if (Array.isArray(body.features)) {
+		features = body.features.map((item) => String(item).trim()).filter(Boolean);
+	} else if (typeof body.features === 'string') {
+		features = body.features
+			.split('\n')
+			.map((item) => item.trim())
+			.filter(Boolean);
+	}
+
+	const rawGithubUrl = typeof body.github_url === 'string' ? body.github_url.trim() : '';
+	const github_url = rawGithubUrl ? rawGithubUrl : null;
+	if (github_url && !isValidHttpUrl(github_url)) {
+		errors.github_url = 'GitHub URL harus berupa URL http:// atau https:// yang valid.';
+	}
+
+	const rawLiveDemoUrl = typeof body.live_demo_url === 'string' ? body.live_demo_url.trim() : '';
+	const live_demo_url = rawLiveDemoUrl ? rawLiveDemoUrl : null;
+	if (live_demo_url && !isValidHttpUrl(live_demo_url)) {
+		errors.live_demo_url = 'Live Demo URL harus berupa URL http:// atau https:// yang valid.';
+	}
+
 	const status = body.status === 'published' ? 'published' : body.status === 'draft' ? 'draft' : null;
 	if (!status) errors.status = 'Status harus draft atau published.';
 
@@ -139,9 +192,112 @@ export function validateProjectPayload(
 			featured,
 			featured_order,
 			featured_description,
+			overview,
+			problem,
+			solution,
+			features,
+			github_url,
+			live_demo_url,
 			status,
 		},
 	};
+}
+
+export const MAX_PROJECT_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+export type ProjectImageKind = 'main' | 'gallery';
+export type AllowedImageExt = 'jpg' | 'png' | 'webp';
+export type AllowedImageMime = 'image/jpeg' | 'image/png' | 'image/webp';
+
+const ALLOWED_IMAGE_MIMES = new Set<string>(['image/jpeg', 'image/png', 'image/webp']);
+
+function detectImageTypeFromMagicBytes(
+	bytes: Uint8Array,
+): { ext: AllowedImageExt; mime: AllowedImageMime } | null {
+	// JPEG: FF D8 FF
+	if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+		return { ext: 'jpg', mime: 'image/jpeg' };
+	}
+
+	// PNG: 89 50 4E 47 0D 0A 1A 0A
+	if (
+		bytes.length >= 8 &&
+		bytes[0] === 0x89 &&
+		bytes[1] === 0x50 &&
+		bytes[2] === 0x4e &&
+		bytes[3] === 0x47 &&
+		bytes[4] === 0x0d &&
+		bytes[5] === 0x0a &&
+		bytes[6] === 0x1a &&
+		bytes[7] === 0x0a
+	) {
+		return { ext: 'png', mime: 'image/png' };
+	}
+
+	// WebP: "RIFF" (0..3) + "WEBP" (8..11)
+	if (
+		bytes.length >= 12 &&
+		bytes[0] === 0x52 &&
+		bytes[1] === 0x49 &&
+		bytes[2] === 0x46 &&
+		bytes[3] === 0x46 &&
+		bytes[8] === 0x57 &&
+		bytes[9] === 0x45 &&
+		bytes[10] === 0x42 &&
+		bytes[11] === 0x50
+	) {
+		return { ext: 'webp', mime: 'image/webp' };
+	}
+
+	return null;
+}
+
+export async function validateProjectImageFile(
+	file: unknown,
+): Promise<
+	| { ok: true; file: File; ext: AllowedImageExt; mime: AllowedImageMime }
+	| { ok: false; error: string }
+> {
+	if (!(file instanceof File) || file.size === 0) {
+		return { ok: false, error: 'File gambar wajib diunggah.' };
+	}
+
+	if (file.size > MAX_PROJECT_IMAGE_BYTES) {
+		return { ok: false, error: 'Ukuran file gambar maksimal 5 MB.' };
+	}
+
+	if (file.type && !ALLOWED_IMAGE_MIMES.has(file.type)) {
+		return { ok: false, error: 'Tipe MIME gambar harus JPEG, PNG, atau WebP.' };
+	}
+
+	const headerBytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+	const detected = detectImageTypeFromMagicBytes(headerBytes);
+	if (!detected) {
+		return {
+			ok: false,
+			error: 'Format gambar tidak valid. Hanya JPEG, PNG, dan WebP yang diizinkan.',
+		};
+	}
+
+	return { ok: true, file, ext: detected.ext, mime: detected.mime };
+}
+
+export function generateProjectImageStoragePath(
+	projectId: string,
+	kind: ProjectImageKind,
+	ext: AllowedImageExt,
+): string {
+	return `projects/${projectId}/${kind}/${crypto.randomUUID()}.${ext}`;
+}
+
+export function isManagedProjectImagePath(
+	projectId: string,
+	path: string | null | undefined,
+): path is string {
+	return (
+		typeof path === 'string' &&
+		path.startsWith(`projects/${projectId}/`) &&
+		!path.includes('..')
+	);
 }
 
 export function isSameOriginRequest(request: Request, url: URL): boolean {

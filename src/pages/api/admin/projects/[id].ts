@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { applyPrivateNoStoreHeaders, requireAdmin } from '../../../../lib/auth/require-admin';
 import {
+	isManagedProjectImagePath,
 	isSameOriginRequest,
 	isValidUuid,
 	validateProjectPayload,
@@ -97,14 +98,26 @@ export const DELETE: APIRoute = async ({ params, request, cookies, url }) => {
 		);
 	}
 
-	if (!isValidUuid(params.id)) {
+	const projectId = params.id;
+	if (!isValidUuid(projectId)) {
 		return new Response(JSON.stringify({ error: 'ID project tidak valid.' }), {
 			status: 400,
 			headers,
 		});
 	}
 
-	const { error } = await auth.supabase.from('projects').delete().eq('id', params.id);
+	const { data: existingProject } = await auth.supabase
+		.from('projects')
+		.select('preview_image_path')
+		.eq('id', projectId)
+		.maybeSingle();
+
+	const { data: galleryRows } = await auth.supabase
+		.from('project_images')
+		.select('storage_path')
+		.eq('project_id', projectId);
+
+	const { error } = await auth.supabase.from('projects').delete().eq('id', projectId);
 
 	if (error) {
 		return new Response(JSON.stringify({ error: 'Gagal menghapus project.' }), {
@@ -113,5 +126,35 @@ export const DELETE: APIRoute = async ({ params, request, cookies, url }) => {
 		});
 	}
 
-	return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+	const pathsToDelete: string[] = [];
+	const mainPath = (existingProject as { preview_image_path?: string | null } | null)
+		?.preview_image_path;
+	if (isManagedProjectImagePath(projectId, mainPath)) {
+		pathsToDelete.push(mainPath);
+	}
+	if (Array.isArray(galleryRows)) {
+		for (const row of galleryRows as Array<{ storage_path?: string | null }>) {
+			if (isManagedProjectImagePath(projectId, row.storage_path)) {
+				pathsToDelete.push(row.storage_path);
+			}
+		}
+	}
+
+	let storageCleanupWarning: string | null = null;
+	if (pathsToDelete.length > 0) {
+		const { error: storageError } = await auth.supabase.storage
+			.from('portfolio-media')
+			.remove(pathsToDelete);
+		if (storageError) {
+			storageCleanupWarning = 'Sebagian file gambar project gagal dihapus dari Storage.';
+		}
+	}
+
+	return new Response(
+		JSON.stringify({
+			ok: true,
+			...(storageCleanupWarning ? { warning: storageCleanupWarning } : {}),
+		}),
+		{ status: 200, headers },
+	);
 };

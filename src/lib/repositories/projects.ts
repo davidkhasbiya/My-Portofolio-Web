@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from '../supabase/server';
 import { projects as staticProjects, type ProjectItem } from '../../data/projects';
 
 export interface PublicProject {
+	slug?: string;
 	title: string;
 	year: string;
 	category: 'software' | 'design';
@@ -11,9 +12,30 @@ export interface PublicProject {
 	href: string;
 	external: boolean;
 	featuredDescription?: string;
+	previewImageUrl?: string | null;
+}
+
+export interface PublicProjectImage {
+	id: string;
+	altText: string;
+	publicUrl: string;
+}
+
+export interface PublicProjectDetail extends PublicProject {
+	slug: string;
+	overview: string | null;
+	problem: string | null;
+	solution: string | null;
+	features: string[];
+	githubUrl: string | null;
+	liveDemoUrl: string | null;
+	previewImageUrl: string | null;
+	gallery: PublicProjectImage[];
 }
 
 interface DbProjectRow {
+	id?: string;
+	slug?: string;
 	title: string;
 	year: string;
 	category: 'software' | 'design';
@@ -24,6 +46,20 @@ interface DbProjectRow {
 	featured_description: string | null;
 	featured_href: string | null;
 	featured_stack: string[] | null;
+	preview_image_path?: string | null;
+	overview?: string | null;
+	problem?: string | null;
+	solution?: string | null;
+	features?: string[] | null;
+	github_url?: string | null;
+	live_demo_url?: string | null;
+}
+
+interface DbProjectImageRow {
+	id: string;
+	storage_path: string;
+	alt_text: string;
+	sort_order: number;
 }
 
 function isSupabaseConfigured(): boolean {
@@ -58,7 +94,7 @@ export async function getPublishedProjects(
 		const { data, error } = await supabase
 			.from('projects')
 			.select(
-				'title, year, category, stack, link_label, href, external, featured_description, featured_href, featured_stack',
+				'slug, title, year, category, stack, link_label, href, external, featured_description, featured_href, featured_stack, preview_image_path',
 			)
 			.eq('status', 'published')
 			.order('year', { ascending: false })
@@ -69,6 +105,7 @@ export async function getPublishedProjects(
 		}
 
 		return (data as DbProjectRow[]).map((row) => ({
+			slug: row.slug,
 			title: row.title,
 			year: row.year,
 			category: row.category,
@@ -77,6 +114,10 @@ export async function getPublishedProjects(
 			href: row.href,
 			external: row.external,
 			featuredDescription: row.featured_description ?? undefined,
+			previewImageUrl: row.preview_image_path
+				? supabase.storage.from('portfolio-media').getPublicUrl(row.preview_image_path)
+						.data.publicUrl
+				: null,
 		}));
 	} catch {
 		return [];
@@ -135,5 +176,76 @@ export async function getFeaturedPublishedProjects(
 		}));
 	} catch {
 		return [];
+	}
+}
+
+export async function getPublishedProjectBySlug(
+	request: Request,
+	cookies: AstroCookies,
+	slug: string,
+): Promise<PublicProjectDetail | null> {
+	if (!slug || !isSupabaseConfigured()) {
+		return null;
+	}
+
+	try {
+		const supabase = createSupabaseServerClient(request, cookies);
+		const { data, error } = await supabase
+			.from('projects')
+			.select(
+				'id, slug, title, year, category, stack, link_label, href, external, featured_description, overview, problem, solution, features, preview_image_path, github_url, live_demo_url',
+			)
+			.eq('slug', slug)
+			.eq('status', 'published')
+			.maybeSingle();
+
+		if (error || !data) {
+			return null;
+		}
+
+		const row = data as DbProjectRow & { id: string; slug: string };
+		const previewImageUrl = row.preview_image_path
+			? supabase.storage.from('portfolio-media').getPublicUrl(row.preview_image_path).data
+					.publicUrl
+			: null;
+
+		const { data: imageRows } = await supabase
+			.from('project_images')
+			.select('id, storage_path, alt_text, sort_order')
+			.eq('project_id', row.id)
+			.order('sort_order', { ascending: true })
+			.order('created_at', { ascending: true });
+
+		const gallery: PublicProjectImage[] = Array.isArray(imageRows)
+			? (imageRows as DbProjectImageRow[]).map((img) => ({
+					id: img.id,
+					altText: img.alt_text ?? '',
+					publicUrl: supabase.storage
+						.from('portfolio-media')
+						.getPublicUrl(img.storage_path).data.publicUrl,
+				}))
+			: [];
+
+		return {
+			slug: row.slug,
+			title: row.title,
+			year: row.year,
+			category: row.category,
+			stack: row.stack ?? [],
+			linkLabel: row.link_label,
+			href: row.href,
+			external: row.external,
+			featuredDescription: row.featured_description ?? undefined,
+			overview: row.overview ?? null,
+			problem: row.problem ?? null,
+			solution: row.solution ?? null,
+			features: Array.isArray(row.features) ? row.features : [],
+			githubUrl: row.github_url ?? null,
+			liveDemoUrl: row.live_demo_url ?? null,
+			previewImageUrl,
+			gallery,
+		};
+	} catch {
+		return null;
 	}
 }

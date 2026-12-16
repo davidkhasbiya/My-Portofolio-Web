@@ -1,14 +1,25 @@
 ---
 import type { ProjectRecord } from '../../lib/validation/projects';
 
+interface GalleryImageItem {
+	id: string;
+	storage_path: string;
+	alt_text: string;
+	sort_order: number;
+	publicUrl: string;
+}
+
 interface Props {
 	mode: 'create' | 'edit';
 	project?: ProjectRecord;
+	mainImageUrl?: string | null;
+	galleryImages?: GalleryImageItem[];
 }
 
-const { mode, project } = Astro.props;
+const { mode, project, mainImageUrl = null, galleryImages = [] } = Astro.props;
 const endpoint = mode === 'create' ? '/api/admin/projects' : `/api/admin/projects/${project?.id}`;
 const method = mode === 'create' ? 'POST' : 'PATCH';
+const initialFeatures = Array.isArray(project?.features) ? project.features : [];
 ---
 
 <form
@@ -193,6 +204,121 @@ const method = mode === 'create' ? 'POST' : 'PATCH';
 		</div>
 	</div>
 
+	<div class="border-t border-[var(--color-border)] pt-5 space-y-5">
+		<h2 class="text-sm font-semibold text-[var(--color-text)]">Informasi Detail Project</h2>
+
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+			<div>
+				<label for="github_url" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+					GitHub URL (opsional)
+				</label>
+				<input
+					id="github_url"
+					name="github_url"
+					type="url"
+					placeholder="https://github.com/username/repo"
+					value={project?.github_url ?? ''}
+					class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+				/>
+				<p data-error-for="github_url" class="hidden mt-1 text-xs text-red-500"></p>
+			</div>
+
+			<div>
+				<label for="live_demo_url" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+					Live Demo URL (opsional)
+				</label>
+				<input
+					id="live_demo_url"
+					name="live_demo_url"
+					type="url"
+					placeholder="https://demo.example.com"
+					value={project?.live_demo_url ?? ''}
+					class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+				/>
+				<p data-error-for="live_demo_url" class="hidden mt-1 text-xs text-red-500"></p>
+			</div>
+		</div>
+
+		<div>
+			<label for="overview" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+				Overview (opsional)
+			</label>
+			<textarea
+				id="overview"
+				name="overview"
+				rows="3"
+				placeholder="Ringkasan umum tentang proyek ini..."
+				class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			>{project?.overview ?? ''}</textarea>
+			<p data-error-for="overview" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+			<div>
+				<label for="problem" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+					Background / Problem (opsional)
+				</label>
+				<textarea
+					id="problem"
+					name="problem"
+					rows="3"
+					placeholder="Masalah yang ingin diselesaikan..."
+					class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+				>{project?.problem ?? ''}</textarea>
+				<p data-error-for="problem" class="hidden mt-1 text-xs text-red-500"></p>
+			</div>
+
+			<div>
+				<label for="solution" class="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+					Solution (opsional)
+				</label>
+				<textarea
+					id="solution"
+					name="solution"
+					rows="3"
+					placeholder="Pendekatan dan solusi yang dibangun..."
+					class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+				>{project?.solution ?? ''}</textarea>
+				<p data-error-for="solution" class="hidden mt-1 text-xs text-red-500"></p>
+			</div>
+		</div>
+
+		<div class="space-y-2">
+			<div class="flex items-center justify-between">
+				<label class="block text-xs font-medium text-[var(--color-text-secondary)]">
+					Key Features (opsional)
+				</label>
+				<button
+					type="button"
+					id="add-feature-btn"
+					class="px-2.5 py-1 rounded-md border border-[var(--color-border)] text-xs font-medium text-[var(--color-text)] hover:border-[var(--color-accent)] transition-colors cursor-pointer"
+				>
+					+ Tambah Fitur
+				</button>
+			</div>
+			<div id="features-list" class="space-y-2">
+				{initialFeatures.map((feat) => (
+					<div class="flex items-center gap-2 feature-row">
+						<input
+							type="text"
+							name="feature_item"
+							value={feat}
+							placeholder="Contoh: Autentikasi berbasis Supabase"
+							class="flex-1 h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+						/>
+						<button
+							type="button"
+							class="remove-feature-btn px-2.5 h-9 rounded-lg border border-[var(--color-border)] text-xs text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+						>
+							Hapus
+						</button>
+					</div>
+				))}
+			</div>
+			<p data-error-for="features" class="hidden mt-1 text-xs text-red-500"></p>
+		</div>
+	</div>
+
 	<p id="form-feedback" class="hidden text-xs" role="alert"></p>
 
 	<div class="flex items-center justify-end gap-3 pt-2">
@@ -211,6 +337,154 @@ const method = mode === 'create' ? 'POST' : 'PATCH';
 		</button>
 	</div>
 </form>
+
+{mode === 'create' ? (
+	<div class="mt-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+		<p class="text-xs text-[var(--color-text-secondary)]">
+			Gambar utama dan gallery dapat diunggah setelah project disimpan melalui halaman Edit Project.
+		</p>
+	</div>
+) : (
+	<div id="project-media-manager" data-project-id={project?.id} class="mt-6 space-y-6">
+		<!-- GAMBAR UTAMA -->
+		<section class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 space-y-4">
+			<div>
+				<h2 class="text-sm font-semibold text-[var(--color-text)]">Gambar Utama (Main Preview)</h2>
+				<p class="text-xs text-[var(--color-text-secondary)] mt-0.5">
+					Format JPEG, PNG, atau WebP maksimal 5 MB.
+				</p>
+			</div>
+
+			{mainImageUrl ? (
+				<div class="space-y-3">
+					<img
+						id="main-image-preview"
+						src={mainImageUrl}
+						alt="Main preview"
+						class="w-full max-w-md rounded-lg border border-[var(--color-border)] object-cover aspect-video bg-[var(--color-background)]"
+					/>
+					<button
+						type="button"
+						id="delete-main-image-btn"
+						class="px-3 py-1.5 rounded-lg border border-red-500/40 text-xs font-medium text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-60"
+					>
+						Hapus Gambar Utama
+					</button>
+				</div>
+			) : (
+				<p class="text-xs text-[var(--color-text-muted)] italic">
+					Belum ada gambar utama yang diunggah.
+				</p>
+			)}
+
+			<div class="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
+				<input
+					id="main-image-input"
+					type="file"
+					accept="image/jpeg,image/png,image/webp"
+					class="text-xs text-[var(--color-text-secondary)] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[var(--color-border)] file:text-xs file:font-medium file:bg-[var(--color-background)] file:text-[var(--color-text)] cursor-pointer"
+				/>
+				<button
+					type="button"
+					id="upload-main-image-btn"
+					class="px-4 py-2 rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-xs font-medium transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+				>
+					{mainImageUrl ? 'Ganti Gambar Utama' : 'Upload Gambar Utama'}
+				</button>
+			</div>
+			<p id="main-image-feedback" class="hidden text-xs" role="alert"></p>
+		</section>
+
+		<!-- GALLERY -->
+		<section class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 space-y-4">
+			<div>
+				<h2 class="text-sm font-semibold text-[var(--color-text)]">Gallery Gambar</h2>
+				<p class="text-xs text-[var(--color-text-secondary)] mt-0.5">
+					Unggah beberapa gambar tambahan, atur alt text dan urutan tampilan (integer &ge; 0).
+				</p>
+			</div>
+
+			<div class="flex flex-col sm:flex-row sm:items-center gap-3">
+				<input
+					id="gallery-images-input"
+					type="file"
+					multiple
+					accept="image/jpeg,image/png,image/webp"
+					class="text-xs text-[var(--color-text-secondary)] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[var(--color-border)] file:text-xs file:font-medium file:bg-[var(--color-background)] file:text-[var(--color-text)] cursor-pointer"
+				/>
+				<button
+					type="button"
+					id="upload-gallery-btn"
+					class="px-4 py-2 rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-xs font-medium transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+				>
+					Upload ke Gallery
+				</button>
+			</div>
+			<p id="gallery-feedback" class="hidden text-xs" role="alert"></p>
+
+			{galleryImages.length > 0 ? (
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+					{galleryImages.map((img) => (
+						<div
+							class="gallery-item-card rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-4 space-y-3"
+							data-image-id={img.id}
+						>
+							<img
+								src={img.publicUrl}
+								alt={img.alt_text || 'Gallery preview'}
+								class="w-full aspect-video object-cover rounded-lg border border-[var(--color-border)]"
+							/>
+							<div class="space-y-2">
+								<div>
+									<label class="block text-[11px] font-medium text-[var(--color-text-secondary)] mb-1">
+										Alt Text
+									</label>
+									<input
+										type="text"
+										value={img.alt_text}
+										maxlength="200"
+										placeholder="Deskripsi gambar..."
+										class="gallery-alt-input w-full h-9 px-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs text-[var(--color-text)]"
+									/>
+								</div>
+								<div>
+									<label class="block text-[11px] font-medium text-[var(--color-text-secondary)] mb-1">
+										Urutan (sort_order)
+									</label>
+									<input
+										type="number"
+										min="0"
+										step="1"
+										value={img.sort_order}
+										class="gallery-sort-input w-full h-9 px-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs text-[var(--color-text)]"
+									/>
+								</div>
+							</div>
+							<div class="flex items-center justify-between gap-2 pt-1">
+								<button
+									type="button"
+									class="save-gallery-btn px-3 py-1.5 rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-xs font-medium transition-colors disabled:opacity-60 cursor-pointer"
+								>
+									Simpan Urutan &amp; Alt
+								</button>
+								<button
+									type="button"
+									class="delete-gallery-btn px-3 py-1.5 rounded-lg border border-red-500/40 text-xs font-medium text-red-500 hover:bg-red-500/10 transition-colors disabled:opacity-60 cursor-pointer"
+								>
+									Hapus
+								</button>
+							</div>
+						</div>
+					))}
+				</div>
+			) : (
+				<p class="text-xs text-[var(--color-text-muted)] italic pt-2">
+					Belum ada gambar gallery.
+				</p>
+			)}
+		</section>
+	</div>
+)}
 
 <script>
 	const form = document.getElementById('project-form') as HTMLFormElement | null;
@@ -238,6 +512,10 @@ const method = mode === 'create' ? 'POST' : 'PATCH';
 		submitBtn.textContent = 'Menyimpan...';
 
 		const fd = new FormData(form);
+		const features = Array.from(document.querySelectorAll('input[name="feature_item"]'))
+			.map((input) => (input as HTMLInputElement).value.trim())
+			.filter(Boolean);
+
 		const payload = {
 			title: String(fd.get('title') ?? ''),
 			slug: String(fd.get('slug') ?? ''),
@@ -251,6 +529,12 @@ const method = mode === 'create' ? 'POST' : 'PATCH';
 			featured: fd.get('featured') === 'on',
 			featured_order: fd.get('featured_order') ? Number(fd.get('featured_order')) : null,
 			featured_description: String(fd.get('featured_description') ?? ''),
+			overview: String(fd.get('overview') ?? ''),
+			problem: String(fd.get('problem') ?? ''),
+			solution: String(fd.get('solution') ?? ''),
+			features,
+			github_url: String(fd.get('github_url') ?? ''),
+			live_demo_url: String(fd.get('live_demo_url') ?? ''),
 		};
 
 		try {
@@ -284,6 +568,240 @@ const method = mode === 'create' ? 'POST' : 'PATCH';
 			feedbackEl.className = 'text-xs text-red-500';
 			submitBtn.disabled = false;
 			submitBtn.textContent = originalText;
+		}
+	});
+
+	// Features dynamic list
+	const featuresList = document.getElementById('features-list');
+	const addFeatureBtn = document.getElementById('add-feature-btn');
+
+	featuresList?.addEventListener('click', (e) => {
+		const target = e.target as HTMLElement;
+		if (target.classList.contains('remove-feature-btn')) {
+			target.closest('.feature-row')?.remove();
+		}
+	});
+
+	addFeatureBtn?.addEventListener('click', () => {
+		if (!featuresList) return;
+		const row = document.createElement('div');
+		row.className = 'flex items-center gap-2 feature-row';
+		row.innerHTML = `
+			<input
+				type="text"
+				name="feature_item"
+				placeholder="Contoh: Autentikasi berbasis Supabase"
+				class="flex-1 h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-accent)]"
+			/>
+			<button
+				type="button"
+				class="remove-feature-btn px-2.5 h-9 rounded-lg border border-[var(--color-border)] text-xs text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+			>
+				Hapus
+			</button>
+		`;
+		featuresList.appendChild(row);
+	});
+
+	// Media manager (edit mode)
+	const mediaManager = document.getElementById('project-media-manager');
+	const projectId = mediaManager?.dataset.projectId;
+	const MAX_BYTES = 5 * 1024 * 1024;
+	const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+	const validateClientFile = (file: File): string | null => {
+		if (file.size > MAX_BYTES) return 'Ukuran file maksimal 5 MB.';
+		if (file.type && !ALLOWED_TYPES.has(file.type)) {
+			return 'Format file harus JPEG, PNG, atau WebP.';
+		}
+		return null;
+	};
+
+	const setFeedback = (el: HTMLElement | null, msg: string, isError: boolean) => {
+		if (!el) return;
+		el.textContent = msg;
+		el.className = `text-xs ${isError ? 'text-red-500' : 'text-emerald-500'}`;
+	};
+
+	const mainInput = document.getElementById('main-image-input') as HTMLInputElement | null;
+	const uploadMainBtn = document.getElementById('upload-main-image-btn') as HTMLButtonElement | null;
+	const deleteMainBtn = document.getElementById('delete-main-image-btn') as HTMLButtonElement | null;
+	const mainFeedback = document.getElementById('main-image-feedback');
+
+	uploadMainBtn?.addEventListener('click', async () => {
+		if (!projectId || !mainInput?.files?.[0]) {
+			setFeedback(mainFeedback, 'Pilih file gambar terlebih dahulu.', true);
+			return;
+		}
+		const file = mainInput.files[0];
+		const err = validateClientFile(file);
+		if (err) {
+			setFeedback(mainFeedback, err, true);
+			return;
+		}
+
+		uploadMainBtn.disabled = true;
+		uploadMainBtn.textContent = 'Mengunggah...';
+		const fd = new FormData();
+		fd.append('file', file);
+		fd.append('kind', 'main');
+
+		try {
+			const res = await fetch(`/api/admin/projects/${projectId}/images`, {
+				method: 'POST',
+				body: fd,
+			});
+			const data = await res.json().catch(() => ({}));
+			if (!res.ok) {
+				setFeedback(mainFeedback, data.error || 'Gagal mengunggah gambar utama.', true);
+				uploadMainBtn.disabled = false;
+				uploadMainBtn.textContent = 'Upload Gambar Utama';
+				return;
+			}
+			window.location.reload();
+		} catch {
+			setFeedback(mainFeedback, 'Terjadi kesalahan jaringan.', true);
+			uploadMainBtn.disabled = false;
+			uploadMainBtn.textContent = 'Upload Gambar Utama';
+		}
+	});
+
+	deleteMainBtn?.addEventListener('click', async () => {
+		if (!projectId) return;
+		deleteMainBtn.disabled = true;
+		try {
+			const res = await fetch(`/api/admin/projects/${projectId}/images`, {
+				method: 'DELETE',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ kind: 'main' }),
+			});
+			const data = await res.json().catch(() => ({}));
+			if (!res.ok) {
+				setFeedback(mainFeedback, data.error || 'Gagal menghapus gambar utama.', true);
+				deleteMainBtn.disabled = false;
+				return;
+			}
+			window.location.reload();
+		} catch {
+			setFeedback(mainFeedback, 'Terjadi kesalahan jaringan.', true);
+			deleteMainBtn.disabled = false;
+		}
+	});
+
+	const galleryInput = document.getElementById('gallery-images-input') as HTMLInputElement | null;
+	const uploadGalleryBtn = document.getElementById('upload-gallery-btn') as HTMLButtonElement | null;
+	const galleryFeedback = document.getElementById('gallery-feedback');
+
+	uploadGalleryBtn?.addEventListener('click', async () => {
+		if (!projectId || !galleryInput?.files?.length) {
+			setFeedback(galleryFeedback, 'Pilih minimal satu gambar untuk gallery.', true);
+			return;
+		}
+		const files = Array.from(galleryInput.files);
+		for (const file of files) {
+			const err = validateClientFile(file);
+			if (err) {
+				setFeedback(galleryFeedback, `${file.name}: ${err}`, true);
+				return;
+			}
+		}
+
+		uploadGalleryBtn.disabled = true;
+		uploadGalleryBtn.textContent = 'Mengunggah...';
+		const baseOrder = document.querySelectorAll('.gallery-item-card').length;
+
+		try {
+			for (let i = 0; i < files.length; i++) {
+				const fd = new FormData();
+				fd.append('file', files[i]);
+				fd.append('kind', 'gallery');
+				fd.append('sort_order', String(baseOrder + i));
+
+				const res = await fetch(`/api/admin/projects/${projectId}/images`, {
+					method: 'POST',
+					body: fd,
+				});
+				const data = await res.json().catch(() => ({}));
+				if (!res.ok) {
+					setFeedback(galleryFeedback, data.error || `Gagal mengunggah ${files[i].name}.`, true);
+					uploadGalleryBtn.disabled = false;
+					uploadGalleryBtn.textContent = 'Upload ke Gallery';
+					return;
+				}
+			}
+			window.location.reload();
+		} catch {
+			setFeedback(galleryFeedback, 'Terjadi kesalahan jaringan.', true);
+			uploadGalleryBtn.disabled = false;
+			uploadGalleryBtn.textContent = 'Upload ke Gallery';
+		}
+	});
+
+	mediaManager?.addEventListener('click', async (e) => {
+		if (!projectId) return;
+		const target = e.target as HTMLElement;
+		const card = target.closest('.gallery-item-card') as HTMLElement | null;
+		const imageId = card?.dataset.imageId;
+		if (!card || !imageId) return;
+
+		if (target.classList.contains('save-gallery-btn')) {
+			const btn = target as HTMLButtonElement;
+			const altInput = card.querySelector('.gallery-alt-input') as HTMLInputElement | null;
+			const sortInput = card.querySelector('.gallery-sort-input') as HTMLInputElement | null;
+			const sortVal = Number(sortInput?.value ?? 0);
+
+			if (!Number.isInteger(sortVal) || sortVal < 0) {
+				setFeedback(galleryFeedback, 'Urutan (sort_order) harus integer >= 0.', true);
+				return;
+			}
+
+			btn.disabled = true;
+			btn.textContent = 'Menyimpan...';
+			try {
+				const res = await fetch(`/api/admin/projects/${projectId}/images`, {
+					method: 'PATCH',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						imageId,
+						alt_text: altInput?.value ?? '',
+						sort_order: sortVal,
+					}),
+				});
+				const data = await res.json().catch(() => ({}));
+				if (!res.ok) {
+					setFeedback(galleryFeedback, data.error || 'Gagal menyimpan perubahan gallery.', true);
+					btn.disabled = false;
+					btn.textContent = 'Simpan Urutan & Alt';
+					return;
+				}
+				window.location.reload();
+			} catch {
+				setFeedback(galleryFeedback, 'Terjadi kesalahan jaringan.', true);
+				btn.disabled = false;
+				btn.textContent = 'Simpan Urutan & Alt';
+			}
+		}
+
+		if (target.classList.contains('delete-gallery-btn')) {
+			const btn = target as HTMLButtonElement;
+			btn.disabled = true;
+			try {
+				const res = await fetch(`/api/admin/projects/${projectId}/images`, {
+					method: 'DELETE',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ kind: 'gallery', imageId }),
+				});
+				const data = await res.json().catch(() => ({}));
+				if (!res.ok) {
+					setFeedback(galleryFeedback, data.error || 'Gagal menghapus gambar gallery.', true);
+					btn.disabled = false;
+					return;
+				}
+				window.location.reload();
+			} catch {
+				setFeedback(galleryFeedback, 'Terjadi kesalahan jaringan.', true);
+				btn.disabled = false;
+			}
 		}
 	});
 </script>
