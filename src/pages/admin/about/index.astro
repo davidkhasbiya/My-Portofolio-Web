@@ -8,6 +8,9 @@ applyPrivateNoStoreHeaders(Astro.response.headers);
 const auth = await requireAdmin(Astro.request, Astro.cookies);
 if (!auth.ok && auth.status === 401) return Astro.redirect('/admin/login', 302);
 const about = auth.ok ? await getAdminAbout(auth.supabase) : null;
+const adminProfileImageUrl = auth.ok && about?.profile?.profile_image_path
+	? (await auth.supabase.storage.from('portfolio-media').createSignedUrl(about.profile.profile_image_path, 600)).data?.signedUrl ?? null
+	: null;
 
 const inputClass = 'w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)]';
 const textareaClass = 'w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)]';
@@ -40,7 +43,7 @@ const buttonClass = 'px-3 py-1.5 rounded-lg bg-[var(--color-accent)] text-white 
 				<h2 class="mb-2 text-sm font-semibold text-[var(--color-text)]">Profile Photo</h2>
 				<p class="mb-5 text-xs text-[var(--color-text-secondary)]">JPEG, PNG, atau WebP maksimal 5 MB. Foto lokal fallback tetap digunakan jika foto Storage dihapus.</p>
 				<div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-					<img id="profile-photo-current" src={about.profile.profile_image_path ? auth.supabase.storage.from('portfolio-media').getPublicUrl(about.profile.profile_image_path).data.publicUrl : '/avatar/Ahmad David Khasbiya.webp'} alt={about.profile.name} class="h-40 w-32 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] object-cover" />
+					<img id="profile-photo-current" src={adminProfileImageUrl || '/avatar/Ahmad David Khasbiya.webp'} alt={about.profile.name} class="h-40 w-32 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] object-cover" />
 					<div class="space-y-3">
 						<input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="block text-xs text-[var(--color-text-secondary)]" />
 						<div class="flex flex-wrap gap-2"><button id="profile-photo-upload" type="button" class={buttonClass}>Upload / Replace</button><button id="profile-photo-cancel" type="button" class="hidden rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs text-[var(--color-text-secondary)] cursor-pointer">Cancel Preview</button><button id="profile-photo-delete" type="button" class="rounded-lg border border-red-500/40 px-3 py-1.5 text-xs text-red-500 cursor-pointer">Delete Photo</button></div>

@@ -126,8 +126,8 @@ export const POST: APIRoute = async ({ params, request, cookies, url }) => {
 		});
 	}
 
-	const { data: publicUrlData } = auth.supabase.storage.from(BUCKET).getPublicUrl(storagePath);
-	const publicUrl = publicUrlData.publicUrl;
+	const { data: publicUrlData } = await auth.supabase.storage.from(BUCKET).createSignedUrl(storagePath, 600);
+	const publicUrl = publicUrlData?.signedUrl ?? null;
 
 	if (kind === 'main') {
 		const oldPath = (project as { preview_image_path: string | null }).preview_image_path;

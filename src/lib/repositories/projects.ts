@@ -33,6 +33,12 @@ export interface PublicProjectDetail extends PublicProject {
 	gallery: PublicProjectImage[];
 }
 
+async function signedPortfolioImageUrl(supabase: ReturnType<typeof createSupabaseServerClient>, path: string | null | undefined): Promise<string | null> {
+	if (!path) return null;
+	const { data, error } = await supabase.storage.from('portfolio-media').createSignedUrl(path, 600);
+	return error ? null : data.signedUrl;
+}
+
 interface DbProjectRow {
 	id?: string;
 	slug?: string;
@@ -104,7 +110,7 @@ export async function getPublishedProjects(
 			return [];
 		}
 
-		return (data as DbProjectRow[]).map((row) => ({
+		return await Promise.all((data as DbProjectRow[]).map(async (row) => ({
 			slug: row.slug,
 			title: row.title,
 			year: row.year,
@@ -114,11 +120,8 @@ export async function getPublishedProjects(
 			href: row.href,
 			external: row.external,
 			featuredDescription: row.featured_description ?? undefined,
-			previewImageUrl: row.preview_image_path
-				? supabase.storage.from('portfolio-media').getPublicUrl(row.preview_image_path)
-						.data.publicUrl
-				: null,
-		}));
+			previewImageUrl: await signedPortfolioImageUrl(supabase, row.preview_image_path),
+		})));
 	} catch {
 		return [];
 	}
@@ -206,10 +209,7 @@ export async function getPublishedProjectBySlug(
 		}
 
 		const row = data as DbProjectRow & { id: string; slug: string };
-		const previewImageUrl = row.preview_image_path
-			? supabase.storage.from('portfolio-media').getPublicUrl(row.preview_image_path).data
-					.publicUrl
-			: null;
+		const previewImageUrl = await signedPortfolioImageUrl(supabase, row.preview_image_path);
 
 		const { data: imageRows } = await supabase
 			.from('project_images')
@@ -219,13 +219,11 @@ export async function getPublishedProjectBySlug(
 			.order('created_at', { ascending: true });
 
 		const gallery: PublicProjectImage[] = Array.isArray(imageRows)
-			? (imageRows as DbProjectImageRow[]).map((img) => ({
-					id: img.id,
-					altText: img.alt_text ?? '',
-					publicUrl: supabase.storage
-						.from('portfolio-media')
-						.getPublicUrl(img.storage_path).data.publicUrl,
-				}))
+			? (await Promise.all((imageRows as DbProjectImageRow[]).map(async (img) => ({
+				id: img.id,
+				altText: img.alt_text ?? '',
+				publicUrl: await signedPortfolioImageUrl(supabase, img.storage_path),
+			})))).filter((img): img is { id: string; altText: string; publicUrl: string } => Boolean(img.publicUrl))
 			: [];
 
 		return {

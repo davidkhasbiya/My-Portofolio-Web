@@ -40,9 +40,7 @@ if (auth.ok && isValidUuid(Astro.params.id)) {
 
 	if (project) {
 		if (project.preview_image_path) {
-			mainImageUrl = auth.supabase.storage
-				.from('portfolio-media')
-				.getPublicUrl(project.preview_image_path).data.publicUrl;
+			mainImageUrl = (await auth.supabase.storage.from('portfolio-media').createSignedUrl(project.preview_image_path, 600)).data?.signedUrl ?? null;
 		}
 
 		const { data: imgRows } = await auth.supabase
@@ -53,15 +51,13 @@ if (auth.ok && isValidUuid(Astro.params.id)) {
 			.order('created_at', { ascending: true });
 
 		if (Array.isArray(imgRows)) {
-			galleryImages = imgRows.map((row) => ({
+			galleryImages = await Promise.all(imgRows.map(async (row) => ({
 				id: row.id,
 				storage_path: row.storage_path,
 				alt_text: row.alt_text ?? '',
 				sort_order: row.sort_order ?? 0,
-				publicUrl: auth.supabase.storage
-					.from('portfolio-media')
-					.getPublicUrl(row.storage_path).data.publicUrl,
-			}));
+				publicUrl: (await auth.supabase.storage.from('portfolio-media').createSignedUrl(row.storage_path, 600)).data?.signedUrl ?? '',
+			})));
 		}
 	}
 }

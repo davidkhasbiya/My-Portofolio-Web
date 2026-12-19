@@ -42,7 +42,8 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
 		const { error } = await context.auth.supabase.storage.from(BUCKET).remove([profile.profile_image_path]);
 		if (error) warning = 'Foto profil lama gagal dihapus dari Storage.';
 	}
-	const publicUrl = context.auth.supabase.storage.from(BUCKET).getPublicUrl(storagePath).data.publicUrl;
+	const { data: signedUrlData } = await context.auth.supabase.storage.from(BUCKET).createSignedUrl(storagePath, 600);
+	const publicUrl = signedUrlData?.signedUrl ?? null;
 	return json({ ok: true, publicUrl, ...(warning ? { warning } : {}) }, 200, context.headers);
 };
 

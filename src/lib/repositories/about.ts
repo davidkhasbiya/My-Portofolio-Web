@@ -43,10 +43,11 @@ function configured(): boolean {
 	return Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
 }
 
-function profileImageUrl(supabase: SupabaseClient, path: string | null): string | null {
+async function profileImageUrl(supabase: SupabaseClient, path: string | null): Promise<string | null> {
 	if (!path) return null;
 	if (path.startsWith('/')) return path;
-	return supabase.storage.from('portfolio-media').getPublicUrl(path).data.publicUrl;
+	const { data, error } = await supabase.storage.from('portfolio-media').createSignedUrl(path, 600);
+	return error ? null : data.signedUrl;
 }
 
 async function loadProfile(supabase: SupabaseClient, publishedOnly: boolean): Promise<AboutProfileRecord | null> {
@@ -95,7 +96,7 @@ export async function getPublishedAbout(request: Request, cookies: AstroCookies)
 		}));
 		const { profile_image_path: _path, created_at: _created, updated_at: _updated, ...publicProfile } = profile;
 		return {
-			profile: { ...publicProfile, profile_image_url: profileImageUrl(supabase, profile.profile_image_path) },
+			profile: { ...publicProfile, profile_image_url: await profileImageUrl(supabase, profile.profile_image_path) },
 			journey: children.journey,
 			experiences: children.experiences,
 			interests: children.interests,
