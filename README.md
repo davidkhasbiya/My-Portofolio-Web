@@ -2,7 +2,10 @@
 
 Website portfolio personal untuk menampilkan profil, proyek, sertifikat, artikel, dan informasi kontak secara responsif. Konten utama dikelola melalui CMS Admin yang terhubung ke Supabase.
 
-Live preview: https://david-portofolio-iota.vercel.app/
+### Preview
+<img width="2744" height="1604" alt="image" src="https://github.com/user-attachments/assets/9888df1a-4f90-49f8-ab3b-5327eda3c403" />
+
+**Live preview:** https://davidkhasbiya.vercel.app/
 
 ## Fitur
 
