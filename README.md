@@ -106,7 +106,7 @@ Jangan menjalankan migration atau seed terhadap database production tanpa meninj
 ## Menjalankan Secara Lokal
 
 ```bash
-git clone https://github.com/davidkhasbiya/portfolio.git
+https://github.com/davidkhasbiya/My-Portofolio-Web.git
 cd portfolio
 npm install
 ```
