@@ -1,67 +1,151 @@
-# David — Personal Portfolio Web 
+﻿# David — Personal Portfolio Web
 
-Web portofolio personal yang dirancang dengan pendekatan minimalis, kedap bising visual, cepat, dan sepenuhnya bebas dari *bloatware*. Dibangun menggunakan **Astro**, **Tailwind CSS**, dan **TypeScript**.
+Website portfolio personal untuk menampilkan profil, proyek, sertifikat, artikel, dan informasi kontak secara responsif. Konten utama dikelola melalui CMS Admin yang terhubung ke Supabase.
 
-<img width="1418" height="768" alt="image" src="https://github.com/user-attachments/assets/636315fa-5dda-45ec-84da-0ff7f8735031" />
+Live preview: https://david-portofolio-iota.vercel.app/
 
-> Live Preview: https://david-portofolio-iota.vercel.app/  
+## Fitur
 
-## Fitur Unggulan
+### Website publik
 
-- **High Performance:** Dioptimalkan menggunakan Astro untuk menghasilkan static HTML murni dengan hidrasi JavaScript seminimal mungkin.
-- **Adaptive Favicon:** Menggunakan kode SVG murni adaptif yang warnanya otomatis berubah mengikuti tema *light/dark mode* pada browser pengunjung.
-- **Automated Blog Rendering:** Manajemen artikel menggunakan Astro Content Collections yang ter-render otomatis berdasarkan tanggal rilis terbaru.
-- **Interactive Mini-CLI (Easter Egg):** Simulator terminal rahasia ala Linux yang bisa diakses secara global dengan menekan tombol backtick (`` ` ``). Coba ketik `neofetch`, `skills`, atau `sudo rm -rf /` di dalamnya!
+- Home dengan hero, proyek unggulan, artikel terbaru, dan Contact section.
+- About dengan profil, perjalanan, pengalaman, minat, skills, education, serta setup perangkat.
+- Projects dan halaman Project Detail berdasarkan slug.
+- Certificates dengan akses dokumen private sesuai status publikasi.
+- Blog dengan daftar artikel dan halaman detail artikel.
+- Contact section dan footer yang mengambil konten dari Contact CMS.
+- Navbar responsif dan terminal easter egg global.
 
-## Alat Tempur (Tech Stack)
+### Admin CMS
 
-- **Framework:** [Astro v4](https://astro.build/) (Static Site Generator)
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-- **Language:** [TypeScript](https://www.typescriptlang.org/)
-- **Icons & Fonts:** Font monospaced bawaan sistem & Lucide Icons
+- Home CMS untuk hero dan jumlah proyek/artikel yang ditampilkan.
+- About CMS untuk profil dan seluruh konten About.
+- Projects CMS dan Project Detail CMS, termasuk gambar utama serta gallery.
+- Certificates CMS.
+- Blog CMS.
+- Contact CMS.
+- Autentikasi dan authorization server-side untuk akses owner/admin.
+
+## Tech Stack
+
+- [Astro 7](https://astro.build/) dengan [Vercel adapter](https://docs.astro.build/en/guides/integrations-guide/vercel/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS 4](https://tailwindcss.com/)
+- [Supabase](https://supabase.com/) PostgreSQL, Auth, dan Storage
+- `@supabase/ssr` dan `@supabase/supabase-js`
+- Node.js `>=22.12.0`
 
 ## Struktur Proyek
 
 ```text
 /
-├── public/              # Aset statis (favicon-clean.svg, avatar, gambar)
+├── public/                         # Aset statis seperti favicon dan avatar fallback
 ├── src/
-│   ├── content/         # Sumber data Markdown untuk artikel blog
-│   │   └── blog/
-│   ├── layouts/         # Layout utama web (Termasuk skrip CLI Terminal)
-│   │   └── Layout.astro
-│   └── pages/           # Sistem routing otomatis Astro
-│       ├── index.astro  # Halaman Home (Projek Pilihan & Catatan)
-│       ├── about.astro  # Halaman Tentang Saya & Tabel Spesifikasi
-│       ├── projects.astro # Halaman Arsip Projek & Fitur Live Sorting
-│       └── blog/        # Halaman Blog & Dinamis Post
-└── package.json
+│   ├── components/                 # Komponen public dan form Admin CMS
+│   ├── layouts/                    # Layout public dan AdminLayout
+│   ├── lib/
+│   │   ├── auth/                   # requireAdmin dan proteksi halaman admin
+│   │   ├── repositories/           # Akses data server-side ke Supabase
+│   │   ├── supabase/               # Supabase browser/server client
+│   │   └── validation/             # Validasi payload CMS
+│   └── pages/
+│       ├── admin/                  # Halaman Admin CMS
+│       ├── api/                    # Endpoint Auth dan Admin API
+│       ├── blog/                   # Halaman blog dan detail artikel
+│       ├── about.astro
+│       ├── certificates.astro
+│       ├── index.astro
+│       └── projects.astro
+├── supabase/
+│   ├── migrations/                 # Schema, RLS, Storage policy, dan perubahan CMS
+│   ├── seed/                       # Seed awal yang dapat dijalankan manual
+│   └── rollback/                   # SQL rollback terdokumentasi
+├── astro.config.mjs
+├── package.json
+└── .env.example
 ```
 
-## Cara Menjalankan di Lokal
-Jika kamu ingin melakukan cloning dan menjalankan proyek ini di mesin lokalmu, ikuti langkah berikut:
+Repository dan Supabase client digunakan di server-side Astro. Public page hanya membaca data published melalui repository yang sesuai, sedangkan perubahan CMS dilakukan melalui endpoint Admin yang dilindungi.
 
-1. Clone repositori ini:
+## Environment Variables
+
+Buat file `.env.local` berdasarkan `.env.example`:
+
+```env
+PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-or-publishable-key
+```
+
+- `PUBLIC_SUPABASE_URL`: URL project Supabase.
+- `PUBLIC_SUPABASE_ANON_KEY`: anon/publishable key yang digunakan oleh Supabase client.
+
+Nilai pada contoh di atas hanyalah placeholder. Jangan menaruh service-role key, password, access token, atau credential lain di frontend maupun repository. `.env.local` tidak boleh di-commit.
+
+## Supabase Setup
+
+1. Buat atau gunakan project Supabase.
+2. Siapkan environment variable pada `.env.local`.
+3. Jalankan migration dalam urutan timestamp melalui Supabase SQL Editor atau workflow database yang disetujui.
+4. Jalankan seed yang diperlukan secara manual untuk konten awal.
+5. Buat user owner melalui Supabase Auth.
+6. Daftarkan user tersebut pada `public.admin_users` sesuai provisioning admin yang berlaku di project.
+
+Migration CMS mencakup Home, About, Projects, Project Detail, Certificates, Blog, Contact, RLS, dan Storage policy. Migration terbaru untuk private portfolio media adalah:
+
+`supabase/migrations/202612190003_portfolio_media_private.sql`
+
+Migration tersebut telah diterapkan pada Supabase production. Bucket `portfolio-media` bersifat private; asset yang terkait konten published diakses public melalui signed URL, sementara admin yang terotorisasi dapat mengelola asset. Object dan Storage path dipertahankan.
+
+Bucket `certificates-private` juga tetap private. Akses file mengikuti policy certificate published dan akses admin, sesuai konfigurasi Storage yang ada.
+
+Jangan menjalankan migration atau seed terhadap database production tanpa meninjau urutan, backup, dan dampaknya terlebih dahulu.
+
+## Menjalankan Secara Lokal
+
 ```bash
-git clone [https://github.com/davidkhasbiya/portfolio.git](https://github.com/davidkhasbiya/portfolio.git)
+git clone https://github.com/davidkhasbiya/portfolio.git
 cd portfolio
-```
-
-2. Pasang dependensi:
-```bash
 npm install
 ```
 
-3. Jalankan server development lokal:
+Salin `.env.example` menjadi `.env.local`, isi konfigurasi Supabase secara lokal, lalu jalankan:
+
 ```bash
 npm run dev
 ```
-Buka http://localhost:4321 di browsermu.
 
-4. Kompilasi untuk produksi (Build):
+Buka `http://localhost:4321`.
+
+Untuk memeriksa build production:
+
 ```bash
 npm run build
 ```
-Hasil kompilasi final yang bersih dan siap di-deploy akan berada di direktori ./dist/.
 
-Dibuat dengan ☕ dan semangat ngulik oleh Ahmad David Khasbiya.
+Preview hasil build dapat dijalankan dengan:
+
+```bash
+npm run preview
+```
+
+## Deployment ke Vercel
+
+Project menggunakan `@astrojs/vercel` melalui `astro.config.mjs`. Hubungkan repository ke Vercel dan gunakan build command dari project:
+
+```bash
+npm run build
+```
+
+Tambahkan `PUBLIC_SUPABASE_URL` dan `PUBLIC_SUPABASE_ANON_KEY` pada Environment Variables Vercel untuk environment deployment yang diperlukan. Jangan menambahkan service-role key ke bundle atau environment yang dapat diakses browser.
+
+## Catatan Keamanan
+
+- Halaman Admin dan endpoint mutasi menggunakan autentikasi serta authorization server-side.
+- Database menggunakan Row Level Security (RLS) dan policy berbasis admin/published status.
+- `portfolio-media` adalah private bucket dan menggunakan signed URL untuk asset publik yang terkait konten published.
+- `certificates-private` adalah private bucket dengan akses berdasarkan policy certificate.
+- Service-role key tidak boleh digunakan di frontend.
+- Payload Admin divalidasi server-side dan operasi mutasi menggunakan proteksi same-origin sesuai pola project.
+- Jangan commit `.env.local`, credential, token, atau secret ke repository.
+
+Signed URL portfolio media belum dianggap sepenuhnya terverifikasi secara runtime setelah perubahan visibility bucket. Verifikasi runtime terhadap Supabase tetap perlu dilakukan sebelum menyatakan alur tersebut selesai sepenuhnya.
