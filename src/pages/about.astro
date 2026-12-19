@@ -1,213 +1,61 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { getPublishedAbout } from '../lib/repositories/about';
 
-const journey = [
-	{
-		period: '2025',
-		label: 'Percikan Pertama',
-		text: 'Belajar HTML sederhana sebelum masuk semester 1, lalu mengenal React melalui ajang Hackathon Imphnen x Kolosal.ai.',
-	},
-	{
-		period: '2026',
-		label: 'Formalizing the Fundamentals',
-		text: 'Menjalani bootcamp Fullstack Developer Dicoding x DBS Foundation dan menyelesaikannya pada awal Juni, setelah sebelumnya mencoba tantangan dan hackathon mandiri.',
-	},
-	{
-		period: 'Semester 2',
-		label: 'Building Beyond the Frontend',
-		text: 'Memperdalam Java, basis data, sistem operasi, Docker, serta membangun KongsiStok sebagai proyek full-stack terintegrasi AI.',
-	},
-];
+export const prerender = false;
 
-const skillGroups = [
-	{ title: 'Languages & Core', items: ['Java', 'HTML5', 'CSS3', 'JavaScript', 'TypeScript', 'SQL'] },
-	{ title: 'Web Development', items: ['React', 'Astro', 'Tailwind CSS', 'Node.js', 'Express.js'] },
-	{ title: 'Data & Tools', items: ['Supabase', 'Firebase', 'Docker', 'Git & GitHub', 'Vercel', 'VS Code'] },
-	{ title: 'Environment', items: ['Windows 11', 'Linux Mint', 'Figma'] },
-];
+const about = await getPublishedAbout(Astro.request, Astro.cookies);
+const profile = about?.profile ?? null;
+const profileImage = profile?.profile_image_url || '/avatar/Ahmad David Khasbiya.webp';
+const pageTitle = profile ? `About — ${profile.name}` : 'About';
+const pageDescription = profile?.short_description || 'Profil dan perjalanan pengembangan perangkat lunak.';
 ---
 
-<Layout
-	title="About — David"
-	description="Profil, latar belakang pendidikan, pengalaman, dan keahlian teknis Ahmad David Khasbiya di bidang pengembangan perangkat lunak."
->
-	<div class="space-y-16 md:space-y-20 py-2">
-		
-		<!-- HEADER & BIO SHORT SECTION -->
-		<section class="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_240px] lg:grid-cols-[minmax(0,1fr)_260px] md:items-start">
-			<header class="max-w-2xl">
-				<p class="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Tentang Saya</p>
-				<h1 class="mb-5 text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-[var(--color-text)]">
-					Ahmad David Khasbiya<button id="secret-trigger-about" type="button" aria-label="Buka foto profil" aria-expanded="false" class="cursor-default select-none text-[var(--color-accent)] opacity-0 hover:opacity-100 focus:opacity-100">.</button>
-				</h1>
-				<div class="space-y-4 text-sm md:text-base leading-relaxed text-[var(--color-text-secondary)]">
-					<p>
-						Saya adalah mahasiswa Ilmu Komputer Universitas Brawijaya dan <strong class="font-semibold text-[var(--color-text)]">Software Development Enthusiast</strong>. Saya tertarik pada cara membangun perangkat lunak yang bersih, efisien, dan mudah dipahami.
-					</p>
-					<p>
-						Di luar jam kuliah, saya mengeksperimen dengan kustomisasi Linux, mendalami rekayasa perangkat lunak modern, dan mengerjakan proyek web dari antarmuka hingga basis data.
-					</p>
-				</div>
-				<div class="mt-7 flex flex-wrap gap-3">
-					<a href="/projects" class="inline-flex items-center justify-center rounded-lg bg-[var(--color-accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--color-accent-hover)]">Lihat Proyek</a>
-					<a href="/blog" class="inline-flex items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-2.5 text-sm font-medium text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-muted)]">Baca Catatan</a>
-				</div>
-			</header>
-			<div class="mx-auto w-48 sm:w-56 md:mx-0 md:w-full">
-				<img src="/avatar/Ahmad David Khasbiya.webp" alt="Ahmad David Khasbiya" class="aspect-[4/5] w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] object-cover" loading="eager" />
-			</div>
-		</section>
-
-		<section aria-labelledby="journey-heading" class="grid grid-cols-1 gap-8 border-t border-[var(--color-border)] pt-10 md:grid-cols-12 md:gap-12 md:pt-12">
-			<div class="md:col-span-4">
-				<p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Latar Belakang</p>
-				<h2 id="journey-heading" class="mt-3 text-2xl font-semibold leading-tight text-[var(--color-text)]">Perjalanan Belajar</h2>
-				<p class="mt-4 text-sm leading-relaxed text-[var(--color-text-secondary)]">Mulai dari HTML sederhana, berkembang melalui tantangan dan bootcamp, lalu mendalami pengembangan full-stack.</p>
-			</div>
-			<div class="md:col-span-8">
-				<ol class="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
-					{journey.map((item) => (
-						<li class="grid grid-cols-1 gap-2 py-5 sm:grid-cols-[120px_1fr] sm:gap-5">
-							<p class="text-xs font-medium text-[var(--color-text-muted)]">{item.period}</p>
-							<div>
-								<h3 class="text-base font-semibold text-[var(--color-text)]">{item.label}</h3>
-								<p class="mt-1.5 text-sm leading-relaxed text-[var(--color-text-secondary)]">{item.text}</p>
-							</div>
-						</li>
-					))}
-				</ol>
-			</div>
-		</section>
-
-		<section aria-labelledby="experience-heading" class="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12">
-			<div class="md:col-span-4">
-				<p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Pengalaman</p>
-				<h2 id="experience-heading" class="mt-3 text-2xl font-semibold text-[var(--color-text)]">Organisasi & Kontribusi</h2>
-			</div>
-			<div class="md:col-span-8 border-t border-[var(--color-border)]">
-				<article class="grid grid-cols-1 gap-3 py-5 sm:grid-cols-[120px_1fr] sm:gap-5">
-					<p class="text-xs font-medium text-[var(--color-text-muted)]">2026</p>
-					<div>
-						<h3 class="text-base font-semibold text-[var(--color-text)]">Staff Perlengkapan</h3>
-						<p class="mt-1 text-xs text-[var(--color-text-muted)]">Intrivia 2026 · FILKOM UB</p>
-						<p class="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">Berkontribusi dalam kegiatan pengenalan akademik di Departemen Teknik Informatika FILKOM UB dengan mengelola logistik, mempersiapkan kebutuhan teknis lapangan, dan mendukung operasional fasilitas.</p>
+<Layout title={pageTitle} description={pageDescription}>
+	{profile && about ? (
+		<div class="space-y-16 py-2 md:space-y-20">
+			<section class="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_240px] md:items-start lg:grid-cols-[minmax(0,1fr)_260px]">
+				<header class="max-w-2xl">
+					<p class="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Tentang Saya</p>
+					<h1 class="mb-5 text-3xl font-bold leading-tight tracking-tight text-[var(--color-text)] sm:text-4xl">{profile.name}<button id="secret-trigger-about" type="button" aria-label="Buka foto profil" aria-expanded="false" class="cursor-default select-none text-[var(--color-accent)] opacity-0 hover:opacity-100 focus:opacity-100">.</button></h1>
+					<div class="space-y-4 text-sm leading-relaxed text-[var(--color-text-secondary)] md:text-base">
+						{profile.short_description && <p>{profile.short_description}</p>}
+						{profile.headline && <p><strong class="font-semibold text-[var(--color-text)]">{profile.headline}</strong></p>}
+						{profile.about_me && <p class="whitespace-pre-line">{profile.about_me}</p>}
 					</div>
-				</article>
-			</div>
-		</section>
+					<div class="mt-7 flex flex-wrap gap-3"><a href="/projects" class="inline-flex items-center justify-center rounded-lg bg-[var(--color-accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--color-accent-hover)]">Lihat Proyek</a><a href="/blog" class="inline-flex items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-2.5 text-sm font-medium text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-muted)]">Baca Catatan</a></div>
+				</header>
+				<div class="mx-auto w-48 sm:w-56 md:mx-0 md:w-full"><img src={profileImage} alt={profile.name} class="aspect-[4/5] w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] object-cover" loading="eager" /></div>
+			</section>
 
-		<section aria-labelledby="interests-heading" class="border-t border-[var(--color-border)] pt-10 md:pt-12">
-			<div class="mb-7">
-				<p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Minat</p>
-				<h2 id="interests-heading" class="mt-3 text-2xl font-semibold text-[var(--color-text)]">Bidang yang Dipelajari</h2>
-			</div>
-			<div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
-				<div class="border-l-2 border-[var(--color-accent)] pl-4">
-					<h3 class="font-semibold text-[var(--color-text)]">Web Development</h3>
-					<p class="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">Membangun aplikasi dari antarmuka hingga integrasi data dan backend.</p>
-				</div>
-				<div class="border-l-2 border-[var(--color-border)] pl-4">
-					<h3 class="font-semibold text-[var(--color-text)]">UI/UX Design</h3>
-					<p class="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">Mengolah wireframe dan desain sistem dengan Figma untuk kebutuhan kompetisi.</p>
-				</div>
-				<div class="border-l-2 border-[var(--color-border)] pl-4">
-					<h3 class="font-semibold text-[var(--color-text)]">Systems & DevOps</h3>
-					<p class="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">Memahami sistem operasi, virtualisasi, Docker, dan lingkungan Linux.</p>
-				</div>
-			</div>
-		</section>
+			{about.journey.length > 0 && <section aria-labelledby="journey-heading" class="grid grid-cols-1 gap-8 border-t border-[var(--color-border)] pt-10 md:grid-cols-12 md:gap-12 md:pt-12"><div class="md:col-span-4"><p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Latar Belakang</p><h2 id="journey-heading" class="mt-3 text-2xl font-semibold leading-tight text-[var(--color-text)]">Perjalanan Belajar</h2>{profile.journey_introduction && <p class="mt-4 text-sm leading-relaxed text-[var(--color-text-secondary)]">{profile.journey_introduction}</p>}</div><div class="md:col-span-8"><ol class="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">{about.journey.map((item) => <li class="grid grid-cols-1 gap-2 py-5 sm:grid-cols-[120px_1fr] sm:gap-5"><p class="text-xs font-medium text-[var(--color-text-muted)]">{item.period}</p><div><h3 class="text-base font-semibold text-[var(--color-text)]">{item.title}</h3><p class="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[var(--color-text-secondary)]">{item.description}</p></div></li>)}</ol></div></section>}
 
-		<section aria-labelledby="skills-heading" class="border-t border-[var(--color-border)] pt-10 md:pt-12">
-			<div class="mb-7">
-				<p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Skills & Technologies</p>
-				<h2 id="skills-heading" class="mt-3 text-2xl font-semibold text-[var(--color-text)]">Alat dan Teknologi</h2>
-			</div>
-			<div class="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-				{skillGroups.map((group) => (
-					<div>
-						<h3 class="mb-3 text-sm font-semibold text-[var(--color-text)]">{group.title}</h3>
-						<ul class="space-y-2 text-sm text-[var(--color-text-secondary)]">
-							{group.items.map((item) => <li>{item}</li>)}
-						</ul>
-					</div>
-				))}
-			</div>
-		</section>
+			{about.experiences.length > 0 && <section aria-labelledby="experience-heading" class="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12"><div class="md:col-span-4"><p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Pengalaman</p><h2 id="experience-heading" class="mt-3 text-2xl font-semibold text-[var(--color-text)]">Organisasi &amp; Kontribusi</h2></div><div class="md:col-span-8 border-t border-[var(--color-border)]">{about.experiences.map((item) => <article class="grid grid-cols-1 gap-3 border-b border-[var(--color-border)] py-5 sm:grid-cols-[120px_1fr] sm:gap-5"><p class="text-xs font-medium text-[var(--color-text-muted)]">{item.period}</p><div><h3 class="text-base font-semibold text-[var(--color-text)]">{item.position}</h3><p class="mt-1 text-xs text-[var(--color-text-muted)]">{item.organization}</p><p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-[var(--color-text-secondary)]">{item.description}</p></div></article>)}</div></section>}
 
-		<section aria-labelledby="setup-heading" class="border-t border-[var(--color-border)] pt-10 md:pt-12">
-			<div class="mb-6">
-				<p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Lingkungan Kerja</p>
-				<h2 id="setup-heading" class="mt-3 text-2xl font-semibold text-[var(--color-text)]">Perangkat</h2>
-			</div>
-			<div class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-				<article class="grid grid-cols-1 gap-2 py-4 sm:grid-cols-[minmax(180px,0.8fr)_minmax(220px,1.2fr)_auto] sm:items-center">
-					<h3 class="text-sm font-semibold text-[var(--color-text)]">Asus Vivobook 14 Pro OLED</h3>
-					<p class="text-sm text-[var(--color-text-secondary)]">Ryzen 7 5800H · 8GB RAM · 512GB SSD · RTX 3050</p>
-					<p class="text-xs text-[var(--color-text-muted)] sm:text-right">Daily Driver</p>
-				</article>
-				<article class="grid grid-cols-1 gap-2 py-4 sm:grid-cols-[minmax(180px,0.8fr)_minmax(220px,1.2fr)_auto] sm:items-center">
-					<h3 class="text-sm font-semibold text-[var(--color-text)]">Toshiba Laptop (Legacy)</h3>
-					<p class="text-sm text-[var(--color-text-secondary)]">Intel i3 4th Gen · 8GB RAM · Linux Mint OS</p>
-					<p class="text-xs text-[var(--color-text-muted)] sm:text-right">Linux Lab</p>
-				</article>
-			</div>
-		</section>
+			{about.interests.length > 0 && <section aria-labelledby="interests-heading" class="border-t border-[var(--color-border)] pt-10 md:pt-12"><div class="mb-7"><p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Minat</p><h2 id="interests-heading" class="mt-3 text-2xl font-semibold text-[var(--color-text)]">Bidang yang Dipelajari</h2>{profile.interests_introduction && <p class="mt-4 text-sm leading-relaxed text-[var(--color-text-secondary)]">{profile.interests_introduction}</p>}</div><div class="grid grid-cols-1 gap-6 sm:grid-cols-3">{about.interests.map((item, index) => <div class={`border-l-2 ${index === 0 ? 'border-[var(--color-accent)]' : 'border-[var(--color-border)]'} pl-4`}><h3 class="font-semibold text-[var(--color-text)]">{item.title}</h3><p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--color-text-secondary)]">{item.description}</p></div>)}</div></section>}
 
-		<section aria-labelledby="direction-heading" class="border-t border-[var(--color-border)] pt-10 md:pt-12">
-			<div class="max-w-2xl">
-				<p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Arah Pengembangan</p>
-				<h2 id="direction-heading" class="mt-3 text-2xl font-semibold text-[var(--color-text)]">Terus Belajar dan Membangun</h2>
-				<p class="mt-4 text-sm leading-relaxed text-[var(--color-text-secondary)] md:text-base">Saya ingin melanjutkan proses belajar di bidang full-stack development, khususnya dengan fondasi yang lebih kuat, arsitektur yang terstruktur, dan kolaborasi pada proyek yang memberi masalah nyata untuk diselesaikan.</p>
-			</div>
-		</section>
-	</div>
+			{about.skill_groups.length > 0 && <section aria-labelledby="skills-heading" class="border-t border-[var(--color-border)] pt-10 md:pt-12"><div class="mb-7"><p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Skills &amp; Technologies</p><h2 id="skills-heading" class="mt-3 text-2xl font-semibold text-[var(--color-text)]">Alat dan Teknologi</h2></div><div class="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">{about.skill_groups.map((group) => <div><h3 class="mb-3 text-sm font-semibold text-[var(--color-text)]">{group.title}</h3>{group.description && <p class="mb-3 text-xs leading-relaxed text-[var(--color-text-secondary)]">{group.description}</p>}<ul class="space-y-2 text-sm text-[var(--color-text-secondary)]">{group.skills.map((skill) => <li>{skill.name}{skill.additional_info && <span class="text-xs text-[var(--color-text-muted)]"> — {skill.additional_info}</span>}</li>)}</ul></div>)}</div></section>}
 
-	<!-- MODAL FOTO PROFIL RAHASIA -->
-	<div id="secretModalAbout" role="dialog" aria-modal="true" aria-label="Foto Ahmad David Khasbiya" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-md">
-		<div class="relative w-full max-w-xs rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
-			<img id="secretImageAbout" src="/avatar/Ahmad David Khasbiya.webp" alt="Ahmad David Khasbiya" class="aspect-[4/5] w-full rounded-xl object-cover" />
-			<div class="mt-3 text-center">
-				<p class="text-xs font-mono text-[var(--color-text-muted)]">Ketemu lagi!</p>
-			</div>
+			{about.education.length > 0 && <section aria-labelledby="education-heading" class="border-t border-[var(--color-border)] pt-10 md:pt-12"><div class="mb-6"><p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Pendidikan</p><h2 id="education-heading" class="mt-3 text-2xl font-semibold text-[var(--color-text)]">Education</h2></div><div class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">{about.education.map((item) => <article class="grid grid-cols-1 gap-2 py-5 sm:grid-cols-[120px_1fr] sm:gap-5"><p class="text-xs font-medium text-[var(--color-text-muted)]">{item.period}</p><div><h3 class="text-base font-semibold text-[var(--color-text)]">{item.institution}</h3><p class="mt-1 text-xs text-[var(--color-text-muted)]">{item.program}</p>{item.description && <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-[var(--color-text-secondary)]">{item.description}</p>}</div></article>)}</div></section>}
+
+			{about.setup_items.length > 0 && <section aria-labelledby="setup-heading" class="border-t border-[var(--color-border)] pt-10 md:pt-12"><div class="mb-6"><p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Lingkungan Kerja</p><h2 id="setup-heading" class="mt-3 text-2xl font-semibold text-[var(--color-text)]">Perangkat &amp; Sistem Operasi</h2></div><div class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">{about.setup_items.map((item) => <article class="grid grid-cols-1 gap-2 py-4 sm:grid-cols-[minmax(180px,0.8fr)_minmax(220px,1.2fr)_auto] sm:items-center"><div><h3 class="text-sm font-semibold text-[var(--color-text)]">{item.name}</h3><p class="mt-1 text-[10px] uppercase tracking-[0.08em] text-[var(--color-text-muted)]">{item.item_type === 'device' ? 'Device' : 'Operating System'}</p></div><p class="whitespace-pre-line text-sm text-[var(--color-text-secondary)]">{item.details}</p><p class="text-xs text-[var(--color-text-muted)] sm:text-right">{item.label}</p></article>)}</div></section>}
+
+			{(profile.direction_title || profile.direction_description) && <section aria-labelledby="direction-heading" class="border-t border-[var(--color-border)] pt-10 md:pt-12"><div class="max-w-2xl"><p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Arah Pengembangan</p>{profile.direction_title && <h2 id="direction-heading" class="mt-3 text-2xl font-semibold text-[var(--color-text)]">{profile.direction_title}</h2>}{profile.direction_description && <p class="mt-4 whitespace-pre-line text-sm leading-relaxed text-[var(--color-text-secondary)] md:text-base">{profile.direction_description}</p>}</div></section>}
 		</div>
-	</div>
+	) : <section class="py-16 text-center"><h1 class="text-2xl font-bold text-[var(--color-text)]">About belum tersedia</h1><p class="mt-3 text-sm text-[var(--color-text-secondary)]">Konten About belum dipublikasikan.</p></section>}
+
+	{profile && <div id="secretModalAbout" role="dialog" aria-modal="true" aria-label={`Foto ${profile.name}`} class="fixed inset-0 z-[9999] hidden items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-md"><div class="relative w-full max-w-xs rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3"><img id="secretImageAbout" src={profileImage} alt={profile.name} class="aspect-[4/5] w-full rounded-xl object-cover" /><div class="mt-3 text-center"><p class="text-xs font-mono text-[var(--color-text-muted)]">Ketemu lagi!</p></div></div></div>}
 </Layout>
 
-<script>
-	document.addEventListener("astro:page-load", () => {
-		const trigger = document.getElementById("secret-trigger-about");
-		const modal = document.getElementById("secretModalAbout");
-
-		if (trigger && modal) {
-			const openModal = () => {
-				modal.classList.remove("hidden");
-				modal.classList.add("flex");
-				document.body.style.overflow = "hidden";
-				trigger.setAttribute("aria-expanded", "true");
-			};
-
-			const closeModal = () => {
-				modal.classList.add("hidden");
-				modal.classList.remove("flex");
-				document.body.style.overflow = "";
-				trigger.setAttribute("aria-expanded", "false");
-				trigger.focus();
-			};
-
-			// Buka modal saat titik diklik
-			trigger.addEventListener("click", openModal);
-
-			// Tutup modal saat area luar foto diklik
-			modal.addEventListener("click", (e) => {
-				if (e.target === modal) closeModal();
-			});
-
-			// Tutup modal saat tombol Escape ditekan
-			document.addEventListener("keydown", (e) => {
-				if (e.key === "Escape" && !modal.classList.contains("hidden")) {
-					closeModal();
-				}
-			});
-		}
+{profile && <script>
+	document.addEventListener('astro:page-load', () => {
+		const trigger = document.getElementById('secret-trigger-about');
+		const modal = document.getElementById('secretModalAbout');
+		if (!trigger || !modal) return;
+		const openModal = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); document.body.style.overflow = 'hidden'; trigger.setAttribute('aria-expanded', 'true'); };
+		const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); document.body.style.overflow = ''; trigger.setAttribute('aria-expanded', 'false'); trigger.focus(); };
+		trigger.addEventListener('click', openModal);
+		modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
+		document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
 	});
-</script>
+</script>}
