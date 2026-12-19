@@ -1,0 +1,116 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { applyPrivateNoStoreHeaders, requireAdmin } from '../../../lib/auth/require-admin';
+import { getAdminHome } from '../../../lib/repositories/home';
+
+export const prerender = false;
+applyPrivateNoStoreHeaders(Astro.response.headers);
+
+const auth = await requireAdmin(Astro.request, Astro.cookies);
+if (!auth.ok && auth.status === 401) return Astro.redirect('/admin/login', 302);
+const result = auth.ok ? await getAdminHome(Astro.request, Astro.cookies) : { data: null, error: null };
+const home = result.data;
+
+const inputClass = 'w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)]';
+const textareaClass = 'w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)]';
+const buttonClass = 'px-3 py-2 rounded-lg bg-[var(--color-accent)] text-white text-xs font-medium disabled:opacity-60 cursor-pointer';
+---
+
+{auth.ok && home ? (
+	<AdminLayout title="Home CMS — Admin" showLogout={true} adminEmail={auth.admin.email}>
+		<div class="space-y-8" id="home-admin">
+			<div>
+				<h1 class="text-2xl font-bold tracking-tight text-[var(--color-text)]">Home CMS</h1>
+				<p class="mt-1 text-xs text-[var(--color-text-secondary)]">Kelola konten khusus Hero dan pengaturan tampilan halaman Home.</p>
+			</div>
+			<p id="home-feedback" class="hidden text-xs" role="alert"></p>
+
+			<form id="home-form" class="space-y-6" novalidate>
+				<section class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7">
+					<h2 class="mb-5 text-sm font-semibold text-[var(--color-text)]">Hero Content</h2>
+					<div class="grid grid-cols-1 gap-4">
+						<label class="text-xs text-[var(--color-text-secondary)]">Hero Status Label<input name="hero_status_label" required maxlength="160" value={home.hero_status_label} class={inputClass} /></label>
+						<label class="text-xs text-[var(--color-text-secondary)]">Hero Introduction<textarea name="hero_introduction" required maxlength="2000" rows="5" class={textareaClass}>{home.hero_introduction}</textarea></label>
+					</div>
+				</section>
+
+				<section class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7">
+					<h2 class="mb-5 text-sm font-semibold text-[var(--color-text)]">Hero CTA</h2>
+					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+						<label class="text-xs text-[var(--color-text-secondary)]">Primary CTA Label<input name="hero_primary_cta_label" required maxlength="100" value={home.hero_primary_cta_label} class={inputClass} /></label>
+						<label class="text-xs text-[var(--color-text-secondary)]">Primary CTA Destination<input name="hero_primary_cta_href" required maxlength="2048" value={home.hero_primary_cta_href} placeholder="/projects atau https://..." class={inputClass} /></label>
+						<label class="text-xs text-[var(--color-text-secondary)]">Secondary CTA Label<input name="hero_secondary_cta_label" required maxlength="100" value={home.hero_secondary_cta_label} class={inputClass} /></label>
+						<label class="text-xs text-[var(--color-text-secondary)]">Secondary CTA Destination<input name="hero_secondary_cta_href" required maxlength="2048" value={home.hero_secondary_cta_href} placeholder="/#contact atau https://..." class={inputClass} /></label>
+					</div>
+					<p class="mt-4 text-[11px] text-[var(--color-text-muted)]">Internal path harus dimulai dengan /. External URL hanya menggunakan http:// atau https://.</p>
+				</section>
+
+				<section class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7">
+					<h2 class="mb-5 text-sm font-semibold text-[var(--color-text)]">Home Display Settings</h2>
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<label class="text-xs text-[var(--color-text-secondary)]">Featured Projects Limit<input type="number" name="featured_projects_limit" required min="1" max="6" step="1" value={home.featured_projects_limit} class={inputClass} /></label>
+						<label class="text-xs text-[var(--color-text-secondary)]">Latest Articles Limit<input type="number" name="latest_articles_limit" required min="1" max="6" step="1" value={home.latest_articles_limit} class={inputClass} /></label>
+					</div>
+					<p class="mt-4 text-[11px] text-[var(--color-text-muted)]">Featured Projects, About, Tech Stack, Blog, dan Contact tetap mengambil data dari CMS masing-masing.</p>
+				</section>
+
+				<section class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7">
+					<h2 class="mb-5 text-sm font-semibold text-[var(--color-text)]">Publishing</h2>
+					<label class="block max-w-sm text-xs text-[var(--color-text-secondary)]">Status<select name="status" class={inputClass}><option value="draft" selected={home.status === 'draft'}>Draft</option><option value="published" selected={home.status === 'published'}>Published</option></select></label>
+					<p class="mt-3 text-[11px] text-[var(--color-text-muted)]">Published: konfigurasi Home dapat digunakan halaman publik. Draft: konfigurasi Home tidak tersedia melalui public repository.</p>
+				</section>
+
+				<div><button id="home-save" type="submit" class={buttonClass}>Simpan Home</button></div>
+			</form>
+		</div>
+	</AdminLayout>
+) : (
+	<AdminLayout title="Home CMS — Error" showLogout={auth.ok} adminEmail={auth.ok ? auth.admin.email : undefined}>
+		<div class="mx-auto mt-12 max-w-md rounded-2xl border border-red-500/30 bg-[var(--color-surface)] p-6 text-center">
+			<h1 class="mb-2 text-xl font-bold text-[var(--color-text)]">{auth.ok ? 'Home profile tidak tersedia' : '403 — Akses Ditolak'}</h1>
+			<p class="text-sm text-[var(--color-text-secondary)]">{auth.ok ? (result.error?.message ?? 'Singleton Home belum ditemukan. Form tidak ditampilkan agar tidak menimpa data.') : 'Akun Anda tidak terdaftar sebagai admin.'}</p>
+		</div>
+	</AdminLayout>
+)}
+
+<script>
+	const form = document.getElementById('home-form');
+	const feedback = document.getElementById('home-feedback');
+	const saveButton = document.getElementById('home-save');
+	const showFeedback = (message, error = false) => {
+		if (!feedback) return;
+		feedback.textContent = message;
+		feedback.className = `text-xs ${error ? 'text-red-500' : 'text-emerald-500'}`;
+	};
+
+	form?.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (!(form instanceof HTMLFormElement) || !saveButton) return;
+		if (!form.reportValidity()) return;
+		saveButton.disabled = true;
+		showFeedback('Menyimpan...');
+		const values = new FormData(form);
+		const payload = Object.fromEntries(values.entries());
+		payload.featured_projects_limit = Number(payload.featured_projects_limit);
+		payload.latest_articles_limit = Number(payload.latest_articles_limit);
+		try {
+			const response = await fetch('/api/admin/home', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+			const data = await response.json().catch(() => ({}));
+			if (!response.ok) {
+				const fieldErrors = data.errors && typeof data.errors === 'object' ? Object.entries(data.errors).map(([field, message]) => `${field}: ${message}`).join(' ') : '';
+				throw new Error(fieldErrors || data.error || 'Gagal menyimpan Home profile.');
+			}
+			if (!data.ok || !data.home) throw new Error('Response server tidak valid.');
+			const updated = data.home;
+			for (const field of ['hero_status_label', 'hero_introduction', 'hero_primary_cta_label', 'hero_primary_cta_href', 'hero_secondary_cta_label', 'hero_secondary_cta_href', 'featured_projects_limit', 'latest_articles_limit', 'status']) {
+				const input = form.elements.namedItem(field);
+				if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement || input instanceof HTMLSelectElement) input.value = updated[field] ?? '';
+			}
+			showFeedback('Home berhasil disimpan.');
+		} catch (error) {
+			showFeedback(error instanceof Error ? error.message : 'Gagal menyimpan Home profile.', true);
+		} finally {
+			saveButton.disabled = false;
+		}
+	});
+</script>

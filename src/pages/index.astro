@@ -2,16 +2,27 @@
 import Layout from '../layouts/Layout.astro';
 import { getPublishedBlogPosts } from '../lib/repositories/blog';
 import { getFeaturedPublishedProjects } from '../lib/repositories/projects';
+import { getPublishedAbout } from '../lib/repositories/about';
+import { getPublishedHome, type PublicHome } from '../lib/repositories/home';
 import { getPublishedContact, type PublicContact } from '../lib/repositories/contact';
 import IconArrowUpRight from '../components/public/IconArrowUpRight.astro';
 
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
 
+const homeResult = await getPublishedHome(Astro.request, Astro.cookies);
+const home: PublicHome = homeResult.data ?? {
+	hero_status_label: 'Sedang aktif bereksperimen dengan Astro & AI',
+	hero_introduction: 'Saya mahasiswa Ilmu Komputer Universitas Brawijaya dan Software Development Enthusiast yang berfokus pada pengembangan sistem yang bersih, efisien, dan bebas bloatware.',
+	hero_primary_cta_label: 'Lihat Proyek', hero_primary_cta_href: '/projects',
+	hero_secondary_cta_label: 'Hubungi Saya', hero_secondary_cta_href: '/#contact',
+	featured_projects_limit: 2, latest_articles_limit: 2,
+};
+const about = await getPublishedAbout(Astro.request, Astro.cookies);
+const profile = about?.profile;
+const featuredProjects = await getFeaturedPublishedProjects(Astro.request, Astro.cookies, home.featured_projects_limit);
 const posts = await getPublishedBlogPosts(Astro.request, Astro.cookies);
-const latestPosts = posts.slice(0, 2);
-
-const featuredProjects = await getFeaturedPublishedProjects(Astro.request, Astro.cookies);
+const latestPosts = posts.slice(0, home.latest_articles_limit);
 const contact: PublicContact = (await getPublishedContact(Astro.request, Astro.cookies)) ?? {
 	section_label: 'Kontak', heading: 'Tertarik berdiskusi atau berkolaborasi?',
 	description: 'Saya terbuka untuk diskusi seputar pengembangan perangkat lunak, proyek kolaborasi, maupun bertukar pikiran tentang teknologi.',
@@ -35,6 +46,13 @@ const techGroups = [
 		items: ['Docker', 'Git', 'Linux Mint'],
 	},
 ];
+const displayedTechGroups = about?.skill_groups.length
+	? about.skill_groups.map((group) => ({ category: group.title, items: group.skills.map((skill) => skill.name) }))
+	: techGroups;
+const aboutPreview = profile?.about_me || 'Bagi saya, menulis kode bukan sekadar membuat aplikasi berjalan, melainkan membangun arsitektur yang bersih, efisien, dan terstruktur. Di luar jam kuliah, saya aktif mengeksperimen kustomisasi Linux dan mendalami rekayasa perangkat lunak modern.';
+const profileName = profile?.name || 'David';
+const profileHeadline = profile?.headline || 'Software Development Enthusiast';
+const profileImage = profile?.profile_image_url || '/avatar/Ahmad David Khasbiya.webp';
 ---
 
 <Layout contact={contact}
@@ -47,37 +65,37 @@ const techGroups = [
 			<div>
 				<div class="inline-flex items-center gap-2 text-xs font-medium text-[var(--color-text-secondary)] bg-[var(--color-surface-muted)] px-3 py-1.5 rounded-full border border-[var(--color-border)] mb-6">
 					<span class="w-2 h-2 rounded-full bg-[var(--color-accent)]"></span>
-					Sedang aktif bereksperimen dengan Astro &amp; AI
+					{home.hero_status_label}
 				</div>
 
 				<h1 class="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.12] text-[var(--color-text)] mb-5">
-					Halo, saya <span class="text-[var(--color-accent)]">David</span>.
+					Halo, saya <span class="text-[var(--color-accent)]">{profileName}</span>.
 				</h1>
 
 				<p class="text-[var(--color-text-secondary)] leading-relaxed text-base md:text-lg max-w-xl mb-8">
-					Mahasiswa Ilmu Komputer Universitas Brawijaya dan <strong class="font-semibold text-[var(--color-text)]">Software Development Enthusiast</strong>. Saya membangun sistem yang bersih, efisien, dan bebas dari <em>bloatware</em>.
+					{home.hero_introduction} <strong class="font-semibold text-[var(--color-text)]">{profileHeadline}</strong>
 				</p>
 
 				<div class="flex flex-wrap items-center gap-3">
 					<a
-						href="/projects"
+						href={home.hero_primary_cta_href}
 						class="inline-flex items-center justify-center rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-sm font-medium px-5 py-2.5 transition-colors"
 					>
-						Lihat Proyek
+						{home.hero_primary_cta_label}
 					</a>
 					<a
-						href="/#contact"
+						href={home.hero_secondary_cta_href}
 						class="inline-flex items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-muted)] text-[var(--color-text)] text-sm font-medium px-5 py-2.5 transition-colors"
 					>
-						Hubungi Saya
+						{home.hero_secondary_cta_label}
 					</a>
 				</div>
 			</div>
 
 			<div class="w-48 sm:w-56 md:w-full mx-auto md:mx-0">
 				<img
-					src="/avatar/Ahmad David Khasbiya.webp"
-					alt="Ahmad David Khasbiya"
+					src={profileImage}
+					alt={profileName}
 					class="w-full aspect-[4/5] object-cover rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)]"
 					loading="eager"
 				/>
@@ -140,7 +158,7 @@ const techGroups = [
 					Tentang Saya
 				</h2>
 				<p class="text-sm md:text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
-					Bagi saya, menulis kode bukan sekadar membuat aplikasi berjalan, melainkan membangun arsitektur yang bersih, efisien, dan terstruktur. Di luar jam kuliah, saya aktif mengeksperimen kustomisasi Linux dan mendalami rekayasa perangkat lunak modern.
+					{aboutPreview}
 				</p>
 				<a
 					href="/about"
@@ -156,7 +174,7 @@ const techGroups = [
 				</h2>
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
 					{
-						techGroups.map((group) => (
+						displayedTechGroups.map((group) => (
 							<div>
 								<h3 class="text-xs font-semibold text-[var(--color-text)] mb-2.5">
 									{group.category}

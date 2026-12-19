@@ -127,6 +127,7 @@ export async function getPublishedProjects(
 export async function getFeaturedPublishedProjects(
 	request: Request,
 	cookies: AstroCookies,
+	limit = 2,
 ): Promise<
 	Array<{
 		title: string;
@@ -147,8 +148,9 @@ export async function getFeaturedPublishedProjects(
 				description: project.featuredDescription ?? '',
 				stack: project.featuredStack ?? project.stack,
 				href: project.featuredHref ?? project.href,
-				external: project.external,
-			}));
+					external: project.external,
+				}))
+			.slice(0, limit);
 	}
 
 	try {
@@ -160,7 +162,7 @@ export async function getFeaturedPublishedProjects(
 			.eq('featured', true)
 			.order('featured_order', { ascending: true, nullsFirst: false })
 			.order('year', { ascending: false })
-			.limit(2);
+			.limit(limit);
 
 		if (error || !data) {
 			return [];

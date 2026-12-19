@@ -49,6 +49,7 @@ const pathname = Astro.url.pathname;
 					{showLogout && (
 						<nav aria-label="Admin Navigation" class="flex flex-wrap items-center gap-3 text-xs font-medium text-[var(--color-text-secondary)]">
 							<a href="/admin" class:list={["hover:text-[var(--color-text)] transition-colors", pathname === '/admin' && 'text-[var(--color-accent)] font-semibold']} aria-current={pathname === '/admin' ? 'page' : undefined}>Projects</a>
+							<a href="/admin/home" class:list={["hover:text-[var(--color-text)] transition-colors", pathname.startsWith('/admin/home') && 'text-[var(--color-accent)] font-semibold']} aria-current={pathname.startsWith('/admin/home') ? 'page' : undefined}>Home</a>
 							<a href="/admin/certificates" class:list={["hover:text-[var(--color-text)] transition-colors", pathname.startsWith('/admin/certificates') && 'text-[var(--color-accent)] font-semibold']} aria-current={pathname.startsWith('/admin/certificates') ? 'page' : undefined}>Certificates</a>
 							<a href="/admin/blog" class:list={["hover:text-[var(--color-text)] transition-colors", pathname.startsWith('/admin/blog') && 'text-[var(--color-accent)] font-semibold']} aria-current={pathname.startsWith('/admin/blog') ? 'page' : undefined}>Blog</a>
 							<a href="/admin/about" class:list={["hover:text-[var(--color-text)] transition-colors", pathname.startsWith('/admin/about') && 'text-[var(--color-accent)] font-semibold']} aria-current={pathname.startsWith('/admin/about') ? 'page' : undefined}>About</a>
