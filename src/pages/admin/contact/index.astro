@@ -1,0 +1,121 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { applyPrivateNoStoreHeaders, requireAdmin } from '../../../lib/auth/require-admin';
+import { getAdminContact } from '../../../lib/repositories/contact';
+
+export const prerender = false;
+applyPrivateNoStoreHeaders(Astro.response.headers);
+
+const auth = await requireAdmin(Astro.request, Astro.cookies);
+if (!auth.ok && auth.status === 401) return Astro.redirect('/admin/login', 302);
+const contact = auth.ok ? await getAdminContact(Astro.request, Astro.cookies) : null;
+
+const inputClass = 'w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)]';
+const textareaClass = 'w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-sm text-[var(--color-text)]';
+const buttonClass = 'px-3 py-2 rounded-lg bg-[var(--color-accent)] text-white text-xs font-medium disabled:opacity-60 cursor-pointer';
+---
+
+{auth.ok && contact ? (
+	<AdminLayout title="Contact CMS — Admin" showLogout={true} adminEmail={auth.admin.email}>
+		<div class="space-y-8" id="contact-admin">
+			<div>
+				<h1 class="text-2xl font-bold tracking-tight text-[var(--color-text)]">Contact CMS</h1>
+				<p class="mt-1 text-xs text-[var(--color-text-secondary)]">Kelola konten Contact section homepage dan footer.</p>
+			</div>
+			<p id="contact-feedback" class="hidden text-xs" role="alert"></p>
+
+			<form id="contact-form" class="space-y-6" novalidate>
+				<section class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7">
+					<h2 class="mb-5 text-sm font-semibold text-[var(--color-text)]">Contact Section</h2>
+					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+						<label class="text-xs text-[var(--color-text-secondary)]">Section Label<input name="section_label" required maxlength="80" value={contact.section_label} class={inputClass} /></label>
+						<label class="text-xs text-[var(--color-text-secondary)]">Heading<input name="heading" required maxlength="200" value={contact.heading} class={inputClass} /></label>
+						<label class="md:col-span-2 text-xs text-[var(--color-text-secondary)]">Description<textarea name="description" required maxlength="2000" rows="4" class={textareaClass}>{contact.description}</textarea></label>
+					</div>
+				</section>
+
+				<section class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7">
+					<h2 class="mb-5 text-sm font-semibold text-[var(--color-text)]">Email</h2>
+					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+						<label class="text-xs text-[var(--color-text-secondary)]">Email Address<input type="email" name="email" required maxlength="320" value={contact.email} class={inputClass} /></label>
+						<label class="text-xs text-[var(--color-text-secondary)]">Email CTA Label<input name="email_cta_label" required maxlength="100" value={contact.email_cta_label} class={inputClass} /></label>
+					</div>
+				</section>
+
+				<section class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7">
+					<h2 class="mb-5 text-sm font-semibold text-[var(--color-text)]">Contact Links</h2>
+					<p class="mb-4 text-xs text-[var(--color-text-secondary)]">Gunakan URL lengkap dengan protokol http:// atau https://. Field boleh dikosongkan.</p>
+					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+						<label class="text-xs text-[var(--color-text-secondary)]">WhatsApp URL<input type="url" name="whatsapp_url" maxlength="2048" value={contact.whatsapp_url ?? ''} placeholder="https://wa.me/..." class={inputClass} /></label>
+						<label class="text-xs text-[var(--color-text-secondary)]">GitHub URL<input type="url" name="github_url" maxlength="2048" value={contact.github_url ?? ''} placeholder="https://github.com/..." class={inputClass} /></label>
+						<label class="text-xs text-[var(--color-text-secondary)]">LinkedIn URL<input type="url" name="linkedin_url" maxlength="2048" value={contact.linkedin_url ?? ''} placeholder="https://www.linkedin.com/in/..." class={inputClass} /></label>
+						<label class="text-xs text-[var(--color-text-secondary)]">Instagram URL<input type="url" name="instagram_url" maxlength="2048" value={contact.instagram_url ?? ''} placeholder="https://instagram.com/..." class={inputClass} /></label>
+					</div>
+				</section>
+
+				<section class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7">
+					<h2 class="mb-5 text-sm font-semibold text-[var(--color-text)]">Footer &amp; Publishing</h2>
+					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+						<label class="text-xs text-[var(--color-text-secondary)]">Footer CTA Text<input name="footer_cta_text" required maxlength="200" value={contact.footer_cta_text} class={inputClass} /></label>
+						<label class="text-xs text-[var(--color-text-secondary)]">Status<select name="status" class={inputClass}><option value="draft" selected={contact.status === 'draft'}>Draft</option><option value="published" selected={contact.status === 'published'}>Published</option></select><span class="mt-1 block text-[11px] text-[var(--color-text-muted)]">Status saat ini: {contact.status === 'published' ? 'Published' : 'Draft'}</span></label>
+					</div>
+				</section>
+
+				<div><button id="contact-save" type="submit" class={buttonClass}>Simpan Contact</button></div>
+			</form>
+		</div>
+	</AdminLayout>
+) : (
+	<AdminLayout title="Contact CMS — Error" showLogout={auth.ok} adminEmail={auth.ok ? auth.admin.email : undefined}>
+		<div class="mx-auto mt-12 max-w-md rounded-2xl border border-red-500/30 bg-[var(--color-surface)] p-6 text-center">
+			<h1 class="mb-2 text-xl font-bold text-[var(--color-text)]">Contact profile tidak tersedia</h1>
+			<p class="text-sm text-[var(--color-text-secondary)]">Singleton Contact belum ditemukan atau gagal dimuat. Form tidak ditampilkan agar tidak menimpa data secara tidak sengaja.</p>
+		</div>
+	</AdminLayout>
+)}
+
+<script>
+	const form = document.getElementById('contact-form');
+	const feedback = document.getElementById('contact-feedback');
+	const saveButton = document.getElementById('contact-save');
+	const showFeedback = (message, error = false) => {
+		if (!feedback) return;
+		feedback.textContent = message;
+		feedback.className = `text-xs ${error ? 'text-red-500' : 'text-emerald-500'}`;
+	};
+
+	form?.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (!(form instanceof HTMLFormElement) || !saveButton) return;
+		if (!form.reportValidity()) return;
+		saveButton.disabled = true;
+		showFeedback('Menyimpan...');
+		const formData = new FormData(form);
+		const payload = Object.fromEntries(formData.entries());
+		try {
+			const response = await fetch('/api/admin/contact', {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload),
+			});
+			const data = await response.json().catch(() => ({}));
+			if (!response.ok) {
+				const fieldErrors = data.errors && typeof data.errors === 'object'
+					? Object.entries(data.errors).map(([field, message]) => `${field}: ${message}`).join(' ')
+					: '';
+				throw new Error(fieldErrors || data.error || 'Gagal menyimpan Contact profile.');
+			}
+			if (!data.ok || !data.contact) throw new Error('Response server tidak valid.');
+			const updated = data.contact;
+			for (const field of ['section_label', 'heading', 'description', 'email', 'email_cta_label', 'whatsapp_url', 'github_url', 'linkedin_url', 'instagram_url', 'footer_cta_text', 'status']) {
+				const input = form.elements.namedItem(field);
+				if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement || input instanceof HTMLSelectElement) input.value = updated[field] ?? '';
+			}
+			showFeedback('Contact berhasil disimpan.');
+		} catch (error) {
+			showFeedback(error instanceof Error ? error.message : 'Gagal menyimpan Contact profile.', true);
+		} finally {
+			saveButton.disabled = false;
+		}
+	});
+</script>

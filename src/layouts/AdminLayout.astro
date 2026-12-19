@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { title, showLogout = false, adminEmail } = Astro.props;
+const pathname = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -46,11 +47,12 @@ const { title, showLogout = false, adminEmail } = Astro.props;
 						Admin CMS
 					</a>
 					{showLogout && (
-						<nav aria-label="Admin Navigation" class="flex items-center gap-3 text-xs font-medium text-[var(--color-text-secondary)]">
-							<a href="/admin" class="hover:text-[var(--color-text)] transition-colors">Projects</a>
-							<a href="/admin/certificates" class="hover:text-[var(--color-text)] transition-colors">Certificates</a>
-							<a href="/admin/blog" class="hover:text-[var(--color-text)] transition-colors">Blog</a>
-							<a href="/admin/about" class="hover:text-[var(--color-text)] transition-colors">About</a>
+						<nav aria-label="Admin Navigation" class="flex flex-wrap items-center gap-3 text-xs font-medium text-[var(--color-text-secondary)]">
+							<a href="/admin" class:list={["hover:text-[var(--color-text)] transition-colors", pathname === '/admin' && 'text-[var(--color-accent)] font-semibold']} aria-current={pathname === '/admin' ? 'page' : undefined}>Projects</a>
+							<a href="/admin/certificates" class:list={["hover:text-[var(--color-text)] transition-colors", pathname.startsWith('/admin/certificates') && 'text-[var(--color-accent)] font-semibold']} aria-current={pathname.startsWith('/admin/certificates') ? 'page' : undefined}>Certificates</a>
+							<a href="/admin/blog" class:list={["hover:text-[var(--color-text)] transition-colors", pathname.startsWith('/admin/blog') && 'text-[var(--color-accent)] font-semibold']} aria-current={pathname.startsWith('/admin/blog') ? 'page' : undefined}>Blog</a>
+							<a href="/admin/about" class:list={["hover:text-[var(--color-text)] transition-colors", pathname.startsWith('/admin/about') && 'text-[var(--color-accent)] font-semibold']} aria-current={pathname.startsWith('/admin/about') ? 'page' : undefined}>About</a>
+							<a href="/admin/contact" class:list={["hover:text-[var(--color-text)] transition-colors", pathname.startsWith('/admin/contact') && 'text-[var(--color-accent)] font-semibold']} aria-current={pathname.startsWith('/admin/contact') ? 'page' : undefined}>Contact</a>
 						</nav>
 					)}
 					{adminEmail && (

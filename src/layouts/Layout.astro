@@ -2,12 +2,14 @@
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/public/Navbar.astro';
+import { getPublishedContact, type PublicContact } from '../lib/repositories/contact';
 
 interface Props {
 	title: string;
 	description?: string;
 	image?: string;
 	type?: 'website' | 'article';
+	contact?: PublicContact | null;
 }
 
 const {
@@ -15,7 +17,17 @@ const {
 	description = 'Portofolio pribadi Ahmad David Khasbiya — mahasiswa Teknik Informatika dan pengembang perangkat lunak.',
 	image = '/avatar/Ahmad David Khasbiya.png',
 	type = 'website',
+	contact: contactProp,
 } = Astro.props;
+
+const contact: PublicContact = contactProp ?? (await getPublishedContact(Astro.request, Astro.cookies)) ?? {
+	section_label: 'Kontak', heading: 'Tertarik berdiskusi atau berkolaborasi?',
+	description: 'Saya terbuka untuk diskusi seputar pengembangan perangkat lunak, proyek kolaborasi, maupun bertukar pikiran tentang teknologi.',
+	email: 'davidk3476@gmail.com', email_cta_label: 'Kirim Email',
+	whatsapp_url: 'https://wa.me/6281249495453', github_url: 'https://github.com/davidkhasbiya',
+	linkedin_url: 'https://www.linkedin.com/in/ahmad-david-khasbiya-200101374/', instagram_url: 'https://instagram.com/david.khasbiya',
+	footer_cta_text: "Tertarik ngulik bareng? Let's chat.",
+};
 
 const canonicalURL = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
 const ogImageURL = Astro.site ? new URL(image, Astro.site).toString() : image;
@@ -94,14 +106,14 @@ const ogImageURL = Astro.site ? new URL(image, Astro.site).toString() : image;
 			<!-- FOOTER -->
 			<footer class="border-t border-[var(--color-border)] pt-8 mt-16 w-full flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
 				<p class="text-[var(--color-text-secondary)] text-center md:text-left">
-					Tertarik ngulik bareng? <a href="https://mail.google.com/mail/?view=cm&fs=1&to=davidk3476@gmail.com" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Let's chat.</a>
+					{contact.footer_cta_text} <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}`} class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">{contact.email_cta_label}</a>
 				</p>
 				<div class="flex gap-4 font-medium text-[var(--color-text-secondary)]">
-					<a href="https://mail.google.com/mail/?view=cm&fs=1&to=davidk3476@gmail.com" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Email</a>
-					<a href="https://wa.me/6281249495453" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">WhatsApp</a>
-					<a href="https://github.com/davidkhasbiya" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">GitHub</a>
-					<a href="https://www.linkedin.com/in/ahmad-david-khasbiya-200101374/" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">LinkedIn</a>
-					<a href="https://instagram.com/david.khasbiya" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Instagram</a>
+					<a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}`} class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Email</a>
+					{contact.whatsapp_url && <a href={contact.whatsapp_url} target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">WhatsApp</a>}
+					{contact.github_url && <a href={contact.github_url} target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">GitHub</a>}
+					{contact.linkedin_url && <a href={contact.linkedin_url} target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">LinkedIn</a>}
+					{contact.instagram_url && <a href={contact.instagram_url} target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Instagram</a>}
 				</div>
 			</footer>
 		</div>
