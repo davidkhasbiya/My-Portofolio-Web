@@ -5,12 +5,14 @@ import { getFeaturedPublishedProjects } from '../lib/repositories/projects';
 import { getPublishedAbout } from '../lib/repositories/about';
 import { getPublishedHome, type PublicHome } from '../lib/repositories/home';
 import { getPublishedContact, type PublicContact } from '../lib/repositories/contact';
+import { measurePerformance, startPerformanceTimer } from '../lib/performance';
 import IconArrowUpRight from '../components/public/IconArrowUpRight.astro';
 
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
 
-const homeResult = await getPublishedHome(Astro.request, Astro.cookies);
+const homepageDataTimer = startPerformanceTimer('homepage.repository');
+const homeResult = await measurePerformance('homepage.home_query', () => getPublishedHome(Astro.request, Astro.cookies));
 const home: PublicHome = homeResult.data ?? {
 	hero_status_label: 'Sedang aktif bereksperimen dengan Astro & AI',
 	hero_introduction: 'Saya mahasiswa Ilmu Komputer Universitas Brawijaya dan Software Development Enthusiast yang berfokus pada pengembangan sistem yang bersih, efisien, dan bebas bloatware.',
@@ -18,12 +20,17 @@ const home: PublicHome = homeResult.data ?? {
 	hero_secondary_cta_label: 'Hubungi Saya', hero_secondary_cta_href: '/#contact',
 	featured_projects_limit: 2, latest_articles_limit: 2,
 };
-const about = await getPublishedAbout(Astro.request, Astro.cookies);
+const [about, featuredProjects, posts, contactResult] = await Promise.all([
+	getPublishedAbout(Astro.request, Astro.cookies),
+	getFeaturedPublishedProjects(Astro.request, Astro.cookies, home.featured_projects_limit),
+	getPublishedBlogPosts(Astro.request, Astro.cookies),
+	getPublishedContact(Astro.request, Astro.cookies),
+]);
+homepageDataTimer();
+
 const profile = about?.profile;
-const featuredProjects = await getFeaturedPublishedProjects(Astro.request, Astro.cookies, home.featured_projects_limit);
-const posts = await getPublishedBlogPosts(Astro.request, Astro.cookies);
 const latestPosts = posts.slice(0, home.latest_articles_limit);
-const contact: PublicContact = (await getPublishedContact(Astro.request, Astro.cookies)) ?? {
+const contact: PublicContact = contactResult ?? {
 	section_label: 'Kontak', heading: 'Tertarik berdiskusi atau berkolaborasi?',
 	description: 'Saya terbuka untuk diskusi seputar pengembangan perangkat lunak, proyek kolaborasi, maupun bertukar pikiran tentang teknologi.',
 	email: 'davidk3476@gmail.com', email_cta_label: 'Kirim Email',
