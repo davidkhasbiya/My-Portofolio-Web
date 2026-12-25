@@ -2,6 +2,7 @@ import type { AstroCookies } from 'astro';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseServerClient } from '../supabase/server';
 import type { ContactProfileInput, ContactProfileRecord } from '../validation/contact';
+import { measurePerformance } from '../performance';
 
 export type PublicContact = Omit<
 	ContactProfileRecord,
@@ -22,12 +23,12 @@ export async function getPublishedContact(
 	if (!configured()) return null;
 	try {
 		const supabase = createSupabaseServerClient(request, cookies);
-		const { data, error } = await supabase
+		const { data, error } = await measurePerformance('contact.query', () => supabase
 			.from('contact_profiles')
 			.select(PUBLIC_CONTACT_FIELDS)
 			.eq('singleton_key', 'default')
 			.eq('status', 'published')
-			.maybeSingle();
+			.maybeSingle());
 		return error || !data ? null : (data as PublicContact);
 	} catch {
 		return null;

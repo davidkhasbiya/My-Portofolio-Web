@@ -1,6 +1,7 @@
 import type { AstroCookies } from 'astro';
 import { createSupabaseServerClient } from '../supabase/server';
 import { projects as staticProjects, type ProjectItem } from '../../data/projects';
+import { measurePerformance, startPerformanceTimer } from '../performance';
 
 export interface PublicProject {
 	slug?: string;
@@ -33,10 +34,35 @@ export interface PublicProjectDetail extends PublicProject {
 	gallery: PublicProjectImage[];
 }
 
+const SIGNED_URL_TTL_SECONDS = 600;
+
 async function signedPortfolioImageUrl(supabase: ReturnType<typeof createSupabaseServerClient>, path: string | null | undefined): Promise<string | null> {
 	if (!path) return null;
-	const { data, error } = await supabase.storage.from('portfolio-media').createSignedUrl(path, 600);
+	const { data, error } = await supabase.storage.from('portfolio-media').createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
 	return error ? null : data.signedUrl;
+}
+
+async function signedPortfolioImageUrls(
+	supabase: ReturnType<typeof createSupabaseServerClient>,
+	paths: string[],
+): Promise<Map<string, string>> {
+	const uniquePaths = [...new Set(paths)];
+	if (uniquePaths.length === 0) return new Map();
+
+	try {
+		const { data, error } = await supabase.storage
+			.from('portfolio-media')
+			.createSignedUrls(uniquePaths, SIGNED_URL_TTL_SECONDS);
+		if (error || !data) return new Map();
+
+		return new Map(
+			data.flatMap((item) => item.path && item.signedUrl && !item.error
+				? [[item.path, item.signedUrl] as [string, string]]
+				: []),
+		);
+	} catch {
+		return new Map();
+	}
 }
 
 interface DbProjectRow {
@@ -95,22 +121,26 @@ export async function getPublishedProjects(
 		return staticProjects.map(mapStaticToPublic);
 	}
 
+	const repositoryTimer = startPerformanceTimer('projects.repository');
 	try {
 		const supabase = createSupabaseServerClient(request, cookies);
-		const { data, error } = await supabase
+		const { data, error } = await measurePerformance('projects.query', () => supabase
 			.from('projects')
 			.select(
 				'slug, title, year, category, stack, link_label, href, external, featured_description, featured_href, featured_stack, preview_image_path',
 			)
 			.eq('status', 'published')
 			.order('year', { ascending: false })
-			.order('created_at', { ascending: false });
+			.order('created_at', { ascending: false }));
 
 		if (error || !data) {
 			return [];
 		}
 
-		return await Promise.all((data as DbProjectRow[]).map(async (row) => ({
+		const rows = data as DbProjectRow[];
+		const previewPaths = rows.map((row) => row.preview_image_path).filter((path): path is string => Boolean(path));
+		const signedUrlMap = await measurePerformance('projects.signed_urls', () => signedPortfolioImageUrls(supabase, previewPaths), () => ({ image_count: new Set(previewPaths).size }));
+		const projectsWithSignedUrls = rows.map((row) => ({
 			slug: row.slug,
 			title: row.title,
 			year: row.year,
@@ -120,10 +150,13 @@ export async function getPublishedProjects(
 			href: row.href,
 			external: row.external,
 			featuredDescription: row.featured_description ?? undefined,
-			previewImageUrl: await signedPortfolioImageUrl(supabase, row.preview_image_path),
-		})));
+			previewImageUrl: row.preview_image_path ? signedUrlMap.get(row.preview_image_path) ?? null : null,
+		}));
+		return projectsWithSignedUrls;
 	} catch {
 		return [];
+	} finally {
+		repositoryTimer();
 	}
 }
 
@@ -193,38 +226,48 @@ export async function getPublishedProjectBySlug(
 		return null;
 	}
 
+	const repositoryTimer = startPerformanceTimer('project_detail.repository');
 	try {
 		const supabase = createSupabaseServerClient(request, cookies);
-		const { data, error } = await supabase
+		const { data, error } = await measurePerformance('project_detail.query', () => supabase
 			.from('projects')
 			.select(
 				'id, slug, title, year, category, stack, link_label, href, external, featured_description, overview, problem, solution, features, preview_image_path, github_url, live_demo_url',
 			)
 			.eq('slug', slug)
 			.eq('status', 'published')
-			.maybeSingle();
+			.maybeSingle());
 
 		if (error || !data) {
 			return null;
 		}
 
 		const row = data as DbProjectRow & { id: string; slug: string };
-		const previewImageUrl = await signedPortfolioImageUrl(supabase, row.preview_image_path);
-
-		const { data: imageRows } = await supabase
+		const previewPromise = measurePerformance('project_detail.preview_signed_url', () => signedPortfolioImageUrl(supabase, row.preview_image_path));
+		const galleryQueryPromise = measurePerformance('project_detail.gallery_query', () => supabase
 			.from('project_images')
 			.select('id, storage_path, alt_text, sort_order')
 			.eq('project_id', row.id)
 			.order('sort_order', { ascending: true })
-			.order('created_at', { ascending: true });
+			.order('created_at', { ascending: true }));
+		const [previewImageUrl, { data: imageRows }] = await Promise.all([previewPromise, galleryQueryPromise]);
 
-		const gallery: PublicProjectImage[] = Array.isArray(imageRows)
-			? (await Promise.all((imageRows as DbProjectImageRow[]).map(async (img) => ({
+		const galleryRows = Array.isArray(imageRows) ? imageRows as DbProjectImageRow[] : [];
+		const galleryPaths = galleryRows.map((img) => img.storage_path).filter(Boolean);
+		const gallerySignedUrlMap = await measurePerformance(
+			'project_detail.gallery_signed_urls',
+			() => signedPortfolioImageUrls(supabase, galleryPaths.filter((path) => path !== row.preview_image_path)),
+			() => ({ image_count: new Set(galleryPaths).size }),
+		);
+		const gallery: PublicProjectImage[] = galleryRows
+			.map((img) => ({
 				id: img.id,
 				altText: img.alt_text ?? '',
-				publicUrl: await signedPortfolioImageUrl(supabase, img.storage_path),
-			})))).filter((img): img is { id: string; altText: string; publicUrl: string } => Boolean(img.publicUrl))
-			: [];
+				publicUrl: img.storage_path === row.preview_image_path
+					? previewImageUrl
+					: gallerySignedUrlMap.get(img.storage_path) ?? null,
+			}))
+			.filter((img): img is { id: string; altText: string; publicUrl: string } => Boolean(img.publicUrl));
 
 		return {
 			slug: row.slug,
@@ -247,5 +290,7 @@ export async function getPublishedProjectBySlug(
 		};
 	} catch {
 		return null;
+	} finally {
+		repositoryTimer();
 	}
 }
